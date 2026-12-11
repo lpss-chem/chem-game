@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>中五化學實驗室｜第 32 節 碳化合物的轉換與合成</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          },
+          keyframes: {
+            popIn: {
+              '0%': { transform: 'scale(0.92)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%': { transform: 'translateX(-6px)' },
+              '40%': { transform: 'translateX(6px)' },
+              '60%': { transform: 'translateX(-4px)' },
+              '80%': { transform: 'translateX(4px)' },
+            }
+          },
+          animation: {
+            popIn: 'popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
+            shake: 'shake 0.38s ease-in-out',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 化學式上下標標準排版 */
+    .chem sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.25em;
+    }
+    .chem sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.45em;
+    }
+
+    /* 自訂捲軸美觀 */
+    .thin-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =========================================================
+       頂部導航列：課程標題、練習/測驗模式切換、計分板與操作鈕
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- 品牌與課題名稱 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- 苯環六邊形 SVG 圖示 -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12,3 19.8,7.5 19.8,16.5 12,21 4.2,16.5 4.2,7.5" stroke-linejoin="round" />
+            <circle cx="12" cy="12" r="4.2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">中五化學・第32節</span>
+            <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight">碳化合物的轉換與合成</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">HKDSE 有機反應圖譜快刷 × 工作紙多步合成闖關</p>
+        </div>
+      </div>
+
+      <!-- 中央：練習模式 vs 測驗模式（防作弊切換） -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <button id="btn-mode-practice" type="button"
+          class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+          <span>🔬 練習模式</span>
+        </button>
+        <button id="btn-mode-exam" type="button"
+          class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>📝 測驗模式</span>
+        </button>
+      </div>
+
+      <!-- 右側：狀態膠囊 / 計分板 + Mindmap 參考圖 + 成績總結卡 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+        <!-- 練習模式提示膠囊 -->
+        <div id="practice-pill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>不計分・含解析</span>
+        </div>
+
+        <!-- 測驗模式計分與連擊膠囊 -->
+        <div id="exam-pill" class="hidden items-center gap-2 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-amber-700 leading-none">總分</div>
+            <div id="display-score" class="text-sm sm:text-base font-black text-amber-900 leading-tight">0</div>
+          </div>
+          <div class="h-6 w-px bg-amber-200"></div>
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-orange-700 leading-none">連擊</div>
+            <div class="text-sm sm:text-base font-black text-orange-600 leading-tight flex items-center justify-center gap-0.5">
+              <span>🔥</span><span id="display-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 一鍵展開完整 Mindmap 參考圖（練習模式可用，測驗模式隱藏） -->
+        <button id="btn-open-mindmap" type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-95 text-violet-700 border border-violet-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1">
+          <span>🗺️</span>
+          <span class="hidden sm:inline">轉換圖譜</span>
+          <span class="sm:hidden">圖譜</span>
+        </button>
+
+        <!-- 成績總結卡按鈕 -->
+        <button id="btn-open-report" type="button"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1">
+          <span>📊</span>
+          <span class="hidden sm:inline">成績總結卡</span>
+          <span class="sm:hidden">成績</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域浮動提示（取代 alert） -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+    <div id="toast-box" class="px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 bg-slate-900 text-white border-slate-700">
+      <span id="toast-icon" class="text-base shrink-0">💡</span>
+      <span id="toast-message" class="leading-snug">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       主內容區：模組分頁切換（模組 A 快刷卡 / 模組 B 多步合成）
+       ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+
+    <!-- 雙訓練模組切換列 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-xs grid grid-cols-2 gap-1.5">
+      <button id="tab-module-a" type="button"
+        class="py-2.5 sm:py-3 px-3 rounded-xl text-xs sm:text-sm md:text-base font-extrabold transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm">
+        <span>⚡</span>
+        <span>模組 A：Mindmap 單步快刷卡</span>
+        <span id="badge-module-a-count" class="hidden sm:inline-block text-[11px] bg-white/20 px-2 py-0.5 rounded-full">19 條路線</span>
+      </button>
+      <button id="tab-module-b" type="button"
+        class="py-2.5 sm:py-3 px-3 rounded-xl text-xs sm:text-sm md:text-base font-extrabold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        <span>🧩</span>
+        <span>模組 B：多步合成闖關 (第 1–16 題)</span>
+      </button>
+    </section>
+
+    <!-- =========================================================
+         模組 A：Mindmap 單步快刷卡視圖
+         ========================================================= -->
+    <section id="view-module-a" class="flex flex-col gap-4">
+      
+      <!-- 類別過濾與進度條 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
+        <div class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5 sm:pb-0 w-full sm:w-auto">
+          <button type="button" data-cat="all" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-900 text-white whitespace-nowrap">
+            全部轉換 (19)
+          </button>
+          <button type="button" data-cat="hydrocarbon" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            烷／烯／鹵烷
+          </button>
+          <button type="button" data-cat="alcohol" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            醇／醛／酮氧化還原
+          </button>
+          <button type="button" data-cat="acid" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            羧酸／酯／酰胺
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+          <span id="flashcard-progress" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">第 1 / 19 題</span>
+          <button id="btn-shuffle-flashcards" type="button"
+            class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition-colors">
+            🔀 隨機洗牌
+          </button>
+        </div>
+      </div>
+
+      <!-- 快刷卡核心主面板 -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col gap-5">
+        
+        <!-- 題目標籤與說明 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="fc-category-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              烯烴加成反應
+            </span>
+            <h2 id="fc-prompt-title" class="text-sm sm:text-base font-extrabold text-slate-800">
+              請選出完成以下轉換所需的 DSE 標準試劑與反應條件：
+            </h2>
+          </div>
+          <span id="fc-solved-tag" class="hidden text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            ✓ 本題已掌握
+          </span>
+        </div>
+
+        <!-- 中央大圖：起始物卡片 --> 問號箭號 --> 目標物卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 bg-slate-50 rounded-3xl p-4 sm:p-6 border border-slate-200/80">
+          <!-- 起始物結構卡片 -->
+          <div id="fc-start-card" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs flex flex-col items-center text-center">
+            <!-- JS 動態注入 -->
+          </div>
+
+          <!-- 中央反應條件問號框 -->
+          <div class="flex flex-col items-center justify-center py-1 md:px-2">
+            <div id="fc-arrow-box" class="px-3.5 py-2 rounded-2xl bg-indigo-50 border-2 border-dashed border-indigo-300 text-indigo-700 font-extrabold text-xs sm:text-sm text-center min-w-[120px] max-w-[200px] transition-all">
+              ？ 試劑與條件
+            </div>
+            <div class="text-indigo-500 font-black text-2xl sm:text-3xl leading-none mt-1 rotate-90 md:rotate-0">
+              ⟶
+            </div>
+            <div id="fc-co-reactant-tag" class="hidden mt-1.5 text-xs font-extrabold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
+              <!-- 若為酯化反應顯示 + 甲醇 -->
+            </div>
+          </div>
+
+          <!-- 目標物結構卡片 -->
+          <div id="fc-target-card" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs flex flex-col items-center text-center">
+            <!-- JS 動態注入 -->
+          </div>
+        </div>
+
+        <!-- 四選一：DSE 標準選項與近似錯誤干擾項 -->
+        <div id="fc-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- JS 動態生成 4 個選項按鈕 -->
+        </div>
+
+        <!-- 即時診斷回饋橫幅 -->
+        <div id="fc-feedback-banner" class="hidden p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 animate-popIn">
+          <span id="fc-feedback-icon" class="text-xl shrink-0 mt-0.5">✅</span>
+          <div class="flex-1">
+            <p id="fc-feedback-title" class="font-extrabold text-sm sm:text-base"></p>
+            <p id="fc-feedback-detail" class="font-medium mt-1 leading-relaxed opacity-95"></p>
+          </div>
+        </div>
+
+        <!-- 底部導航按鈕 -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button id="btn-fc-prev" type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs sm:text-sm font-bold transition-all">
+            ← 上一題
+          </button>
+
+          <button id="btn-fc-next" type="button"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all flex items-center gap-1.5">
+            <span>下一題快刷</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         模組 B：多步合成路線闖關（嚴格按工作紙第 1–16 題順序）
+         ========================================================= -->
+    <section id="view-module-b" class="hidden flex-col gap-4">
+
+      <!-- 工作紙題號導覽列（第 1 至 16 題順序固定） -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-slate-700">工作紙進度（嚴格按由淺入深第 1–16 題順序）：</span>
+          <span id="route-completed-counter" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            已完成 0 / 16 題
+          </span>
+        </div>
+        <div id="route-number-strip" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-1">
+          <!-- JS 動態生成 1 至 16 號圓角按鈕 -->
+        </div>
+      </div>
+
+      <!-- 合成路線主面板 -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col gap-5">
+
+        <!-- 題目標題、難度標籤與策略提示鈕 -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="route-q-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-indigo-600 text-white">第 1 題</span>
+              <span id="route-type-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">醇 → 烷（2 步合成）</span>
+              <span id="route-solved-badge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✓ 已完成合成</span>
+            </div>
+            <h2 id="route-title-text" class="text-base sm:text-lg font-black text-slate-900">
+              由丙-1-醇合成丙烷
+            </h2>
+          </div>
+
+          <!-- 練習模式限定：合成思路提示鈕（測驗模式隱藏） -->
+          <div class="flex items-center gap-2">
+            <button id="btn-route-hint" type="button"
+              class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+              <span>💡 思路提示</span>
+            </button>
+            <button id="btn-route-reset" type="button"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 text-xs sm:text-sm font-bold transition-all">
+              ↺ 重置本題
+            </button>
+          </div>
+        </div>
+
+        <!-- 思路提示展開區（僅練習模式） -->
+        <div id="route-hint-box" class="hidden p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs sm:text-sm flex items-start gap-2.5 animate-popIn">
+          <span class="text-base shrink-0">🧭</span>
+          <div>
+            <span class="font-extrabold text-sky-800">工作紙拆題心法：</span>
+            <span id="route-hint-text" class="font-medium leading-relaxed"></span>
+          </div>
+        </div>
+
+        <!-- 總目標橫幅：起點化合物 ===> 最終目標化合物 -->
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 bg-gradient-to-r from-slate-50 via-indigo-50/40 to-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200">
+          <div id="route-start-card" class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col items-center text-center shadow-2xs">
+            <!-- JS 動態注入起始物 -->
+          </div>
+          <div class="flex flex-col items-center justify-center px-2">
+            <span id="route-steps-count-label" class="text-[11px] font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">共 2 步合成</span>
+            <span class="text-indigo-500 font-black text-2xl rotate-90 md:rotate-0 my-0.5">⟹</span>
+            <span class="text-[11px] font-bold text-slate-400">目標轉化</span>
+          </div>
+          <div id="route-target-card" class="bg-white rounded-2xl border-2 border-indigo-200 p-3 flex flex-col items-center text-center shadow-2xs">
+            <!-- JS 動態注入最終產物 -->
+          </div>
+        </div>
+
+        <!-- 互動步驟進度路線圖（已完成的步驟會展開顯示，當前步驟高亮） -->
+        <div class="bg-slate-50/90 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80">
+          <div class="text-xs font-extrabold text-slate-500 mb-3 flex items-center gap-1.5">
+            <span>🧪</span>
+            <span>合成路線構建進度：</span>
+          </div>
+          <div id="route-timeline" class="flex flex-wrap items-center gap-2">
+            <!-- JS 動態繪製步驟進度節點 -->
+          </div>
+        </div>
+
+        <!-- 當前活動步驟作答面板（純點選：選試劑條件 + 選中間產物） -->
+        <div id="route-active-step-panel" class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 flex flex-col gap-4 shadow-xs">
+          <!-- JS 動態渲染當前步驟的點選選項 -->
+        </div>
+
+        <!-- 步驟診斷回饋區 -->
+        <div id="route-feedback-banner" class="hidden p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 animate-popIn">
+          <span id="route-feedback-icon" class="text-xl shrink-0 mt-0.5">✅</span>
+          <div class="flex-1">
+            <p id="route-feedback-title" class="font-extrabold text-sm sm:text-base"></p>
+            <p id="route-feedback-detail" class="font-medium mt-1 leading-relaxed opacity-95"></p>
+          </div>
+        </div>
+
+        <!-- 底部上下題導覽 -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button id="btn-route-prev" type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs sm:text-sm font-bold transition-all">
+            ← 上一題
+          </button>
+
+          <button id="btn-route-next" type="button"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all flex items-center gap-1.5">
+            <span>下一題工作紙</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       完整互動式 Mindmap 參考圖 Modal（僅練習模式可開啟）
+       ========================================================= -->
+  <div id="mindmap-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white w-full max-w-5xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-popIn">
+      
+      <!-- Modal 標題列 -->
+      <div class="bg-gradient-to-r from-violet-700 to-indigo-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-[11px] font-bold text-violet-200 tracking-wide">中五化學第 32 節・講義標準範圍</div>
+          <h3 class="text-lg sm:text-xl font-black">🗺️ 碳化合物轉換總圖 (Mindmap 速查)</h3>
+        </div>
+        <button id="btn-close-mindmap" type="button" aria-label="關閉圖譜"
+          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-lg transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal 捲動內容區 -->
+      <div class="p-4 sm:p-6 overflow-y-auto thin-scroll flex flex-col gap-5 bg-slate-50">
+
+        <!-- 氧化劑與還原劑速查核心卡（還原講義底部必背框） -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+            <div class="text-xs font-black text-rose-800 mb-1.5 flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white">[O]</span>
+              <span>氧化劑 (Oxidizing Agents) 條件陷阱</span>
+            </div>
+            <ul class="text-xs text-rose-900 space-y-1.5 font-medium chem">
+              <li>• <strong>弱／受控氧化（1° 醇 → 醛）：</strong>K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>/H<sup>+</sup>(aq)，<strong>蒸餾</strong></li>
+              <li>• <strong>強氧化（1° 醇或醛 → 羧酸；2° 醇 → 酮）：</strong>K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>/H<sup>+</sup>(aq) 或 KMnO<sub>4</sub>/H<sup>+</sup>(aq)，<strong>回流加熱</strong></li>
+              <li>• <strong>3° 醇：</strong>與酸化重鉻酸鉀加熱 <strong>→ 沒有反應</strong></li>
+            </ul>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+            <div class="text-xs font-black text-sky-800 mb-1.5 flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-sky-600 text-white">[R]</span>
+              <span>還原劑 (Reducing Agents) 選擇性</span>
+            </div>
+            <ul class="text-xs text-sky-900 space-y-1.5 font-medium chem">
+              <li>• <strong>弱還原（只還原 醛／酮 → 醇）：</strong>NaBH<sub>4</sub>（<strong>不能</strong>還原羧酸、酯或 C=C）</li>
+              <li>• <strong>強還原（羧酸／醛／酮 → 醇）：</strong><strong>1.</strong> LiAlH<sub>4</sub> / <strong>乾醚</strong>，<strong>2.</strong> H<sup>+</sup>(aq)（必須分兩步寫！不還原 C=C）</li>
+              <li>• <strong>烯烴加氫（C=C → C−C）：</strong>H<sub>2</sub>，Pt（或 Ni），加熱</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 三大反應網絡分區表 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          
+          <!-- 區域 1：烷烴・烯烴・鹵烷 -->
+          <div class="bg-white rounded-2xl border border-emerald-200 shadow-2xs overflow-hidden">
+            <div class="bg-emerald-600 text-white px-4 py-2.5 text-sm font-black">1. 烷烴・烯烴・鹵烷網絡</div>
+            <div class="p-3.5 space-y-2.5 text-xs chem">
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <div class="font-extrabold text-emerald-900">烷烴 ⟶ 鹵烷</div>
+                <div class="text-slate-700 mt-0.5">Cl<sub>2</sub> 或 Br<sub>2</sub>，<strong>紫外光</strong>（取代反應）</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <div class="font-extrabold text-emerald-900">烯烴 ⟶ 烷烴</div>
+                <div class="text-slate-700 mt-0.5">H<sub>2</sub>，<strong>Pt</strong>（或 Ni），加熱（加氫）</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <div class="font-extrabold text-emerald-900">烯烴 ⟶ 一鹵烷（馬氏規則移位）</div>
+                <div class="text-slate-700 mt-0.5"><strong>HCl</strong> 或 <strong>HBr</strong>（如丙烯 → 2-氯丙烷）</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <div class="font-extrabold text-emerald-900">烯烴 ⟶ 二鹵烷</div>
+                <div class="text-slate-700 mt-0.5">Br<sub>2</sub> 或 Cl<sub>2</sub>（<strong>溶於有機溶劑中</strong>）</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <div class="font-extrabold text-emerald-900">烯烴 ⟶ 鄰二醇</div>
+                <div class="text-slate-700 mt-0.5"><strong>冷稀</strong> KMnO<sub>4</sub> / OH<sup>−</sup>(aq)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 區域 2：醇・醛・酮核心樞紐 -->
+          <div class="bg-white rounded-2xl border border-indigo-200 shadow-2xs overflow-hidden">
+            <div class="bg-indigo-600 text-white px-4 py-2.5 text-sm font-black">2. 醇・醛・酮核心樞紐</div>
+            <div class="p-3.5 space-y-2.5 text-xs chem">
+              <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <div class="font-extrabold text-indigo-900">鹵烷 ⇄ 醇</div>
+                <div class="text-slate-700 mt-0.5">鹵烷→醇：<strong>NaOH(aq)，加熱</strong><br/>醇→鹵烷：<strong>HCl / HBr</strong> 或 <strong>PCl<sub>3</sub></strong></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <div class="font-extrabold text-indigo-900">醇 ⟶ 烯烴（脫水反應）</div>
+                <div class="text-slate-700 mt-0.5"><strong>濃 H<sub>2</sub>SO<sub>4</sub>，加熱</strong>（或 Al<sub>2</sub>O<sub>3</sub>，加熱）</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <div class="font-extrabold text-indigo-900">1° 醇 ⇄ 醛 ⟶ 羧酸</div>
+                <div class="text-slate-700 mt-0.5">1°醇→醛：K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>/H<sup>+</sup>，<strong>蒸餾</strong><br/>1°醇／醛→酸：KMnO<sub>4</sub> 或 K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>/H<sup>+</sup>，<strong>回流加熱</strong><br/>醛→1°醇：<strong>NaBH<sub>4</sub></strong> 或 LiAlH<sub>4</sub></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <div class="font-extrabold text-indigo-900">2° 醇 ⇄ 酮</div>
+                <div class="text-slate-700 mt-0.5">2°醇→酮：K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> 或 KMnO<sub>4</sub>/H<sup>+</sup>，<strong>回流加熱</strong><br/>酮→2°醇：<strong>NaBH<sub>4</sub></strong> 或 1. LiAlH<sub>4</sub>/乾醚, 2. H<sup>+</sup>(aq)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 區域 3：羧酸・酯・酰氯・酰胺 -->
+          <div class="bg-white rounded-2xl border border-amber-200 shadow-2xs overflow-hidden">
+            <div class="bg-amber-600 text-white px-4 py-2.5 text-sm font-black">3. 羧酸・酯・酰胺衍生物</div>
+            <div class="p-3.5 space-y-2.5 text-xs chem">
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <div class="font-extrabold text-amber-900">羧酸 ⟶ 1° 醇（強還原）</div>
+                <div class="text-slate-700 mt-0.5"><strong>1.</strong> LiAlH<sub>4</sub> / 乾醚，<strong>2.</strong> H<sup>+</sup>(aq)</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <div class="font-extrabold text-amber-900">羧酸 ＋ 醇 ⟶ 酯（酯化）</div>
+                <div class="text-slate-700 mt-0.5"><strong>濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱</strong></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <div class="font-extrabold text-amber-900">酯 ⟶ 羧酸 ＋ 醇（水解）</div>
+                <div class="text-slate-700 mt-0.5"><strong>1.</strong> NaOH(aq) 回流加熱，<strong>2.</strong> H<sup>+</sup>(aq)<br/>（或 H<sup>+</sup>(aq) / 稀酸 回流加熱）</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <div class="font-extrabold text-amber-900">羧酸 ⟶ 酰氯 ⟶ 酰胺</div>
+                <div class="text-slate-700 mt-0.5"><strong>1.</strong> PCl<sub>3</sub>（生成酰氯），<strong>2.</strong> NH<sub>3</sub>，加熱</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <div class="font-extrabold text-amber-900">酰胺 ⟶ 羧酸（水解）</div>
+                <div class="text-slate-700 mt-0.5"><strong>H<sup>+</sup>(aq)，加熱</strong>（或 1. NaOH(aq) 加熱, 2. H<sup>+</sup>(aq)）</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Google Classroom 成績總結卡 Modal
+       ========================================================= -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-popIn">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white relative">
+        <button id="btn-close-report" type="button" aria-label="關閉成績卡"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">
+          ✕
+        </button>
+        <div class="text-indigo-100 text-xs font-bold mb-1">HK S5 CHEMISTRY • 第 32 節 碳化合物的合成</div>
+        <h3 class="text-xl font-black tracking-tight">有機合成互動練習成績單</h3>
+        <p id="report-timestamp" class="text-xs text-indigo-100 mt-1 opacity-90"></p>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4">
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <label for="student-name-input" class="block text-[11px] font-bold text-slate-500 mb-1">
+            班別及姓名（填寫後可直接截圖上傳 Google Classroom）：
+          </label>
+          <input id="student-name-input" type="text" placeholder="例如：5B 呂鎂鳳 (18)"
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <div>
+            <div class="text-[11px] font-bold text-amber-700">系統綜合評級</div>
+            <div id="report-rank-title" class="text-lg font-black text-amber-900">有機合成見習生</div>
+          </div>
+          <div id="report-rank-emoji" class="text-3xl">🧪</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">測驗模式總分</div>
+            <div id="report-exam-score" class="text-2xl font-black text-indigo-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">最高連擊 (Streak)</div>
+            <div class="text-2xl font-black text-orange-600 mt-0.5 flex items-center justify-center gap-1">
+              <span>🔥</span><span id="report-max-streak">0</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">單步快刷掌握</div>
+            <div id="report-fc-mastered" class="text-lg font-black text-slate-800 mt-0.5">0 / 19</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">工作紙合成完成</div>
+            <div id="report-routes-mastered" class="text-lg font-black text-emerald-600 mt-0.5">0 / 16</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="btn-copy-report" type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs sm:text-sm font-bold transition-all">
+            📋 複製文字紀錄
+          </button>
+          <button id="btn-modal-done" type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition-all">
+            繼續練習
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 香港中五化學（CMI）第 32 節：碳化合物的轉換與合成互動網頁 App
+     * 純 Vanilla JS + Tailwind CSS，嚴格限定於講義 Mindmap 反應範圍與工作紙第 1–16 題
+     */
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. 模組化 SVG 化學結構圖繪製引擎（含苯環與關鍵官能基展開圖）
+      // ============================================================
+
+      /**
+       * 繪製標準正六邊形苯環（附內共軛圓圈）
+       * @param {number} cx - 中心 X
+       * @param {number} cy - 中心 Y
+       * @param {number} r  - 半徑
+       */
+      function svgBenzene(cx, cy, r = 20) {
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          // 頂點朝左右（0°, 60°, ...）方便左右接取代基
+          const rad = (i * 60 * Math.PI) / 180;
+          pts.push(`${(cx + r * Math.cos(rad)).toFixed(1)},${(cy + r * Math.sin(rad)).toFixed(1)}`);
+        }
+        return `
+          <polygon points="${pts.join(' ')}" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="${cx}" cy="${cy}" r="${(r * 0.56).toFixed(1)}" fill="none" stroke="#7c3aed" stroke-width="1.8"/>
+        `;
+      }
+
+      /**
+       * 繪製單鍵或雙鍵線段
+       */
+      function svgBond(x1, y1, x2, y2, color = '#334155', width = 2.2) {
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+      }
+
+      function svgDoubleBondH(x1, x2, y, color = '#4f46e5') {
+        return `
+          <line x1="${x1}" y1="${y - 3}" x2="${x2}" y2="${y - 3}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="${x1}" y1="${y + 3}" x2="${x2}" y2="${y + 3}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+      }
+
+      function svgDoubleBondV(x, y1, y2, color = '#dc2626') {
+        return `
+          <line x1="${x - 3}" y1="${y1}" x2="${x - 3}" y2="${y2}" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/>
+          <line x1="${x + 3}" y1="${y1}" x2="${x + 3}" y2="${y2}" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/>
+        `;
+      }
+
+      function svgText(x, y, text, color = '#1e293b', size = 14, anchor = 'middle', weight = 800) {
+        return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central" font-family="Inter, Noto Sans TC, sans-serif">${text}</text>`;
+      }
+
+      function wrapSvg(inner, vb = '0 0 220 90') {
+        return `<svg viewBox="${vb}" class="w-full max-w-[235px] h-[78px] sm:h-[88px] mx-auto select-none overflow-visible">${inner}</svg>`;
+      }
+
+      // ============================================================
+      // 2. 有機化合物資料庫（結構簡式 + 中文名 + 官能基標籤 + SVG 展開圖）
+      // ============================================================
+      const COMPOUNDS = {
+        ethane: {
+          name: '乙烷',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>3</sub>',
+          group: '烷烴 (C−C)',
+          svg: wrapSvg(
+            svgText(70, 48, 'CH₃') + svgBond(92, 48, 128, 48) + svgText(150, 48, 'CH₃')
+          )
+        },
+        ethene: {
+          name: '乙烯',
+          formulaHtml: 'CH<sub>2</sub>=CH<sub>2</sub>',
+          group: '烯烴 (C=C)',
+          svg: wrapSvg(
+            svgText(68, 48, 'CH₂') + svgDoubleBondH(90, 130, 48) + svgText(152, 48, 'CH₂')
+          )
+        },
+        chloroethane: {
+          name: '氯乙烷',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>Cl',
+          group: '鹵烷 (−Cl)',
+          svg: wrapSvg(
+            svgText(52, 48, 'CH₃') + svgBond(73, 48, 95, 48) + svgText(116, 48, 'CH₂') +
+            svgBond(137, 48, 158, 48, '#059669') + svgText(173, 48, 'Cl', '#059669')
+          )
+        },
+        ethanol: {
+          name: '乙醇',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>OH',
+          group: '一級醇 (1° 醇)',
+          svg: wrapSvg(
+            svgText(50, 48, 'CH₃') + svgBond(71, 48, 93, 48) + svgText(114, 48, 'CH₂') +
+            svgBond(135, 48, 155, 48, '#dc2626') + svgText(174, 48, 'OH', '#dc2626')
+          )
+        },
+        ethanal: {
+          name: '乙醛',
+          formulaHtml: 'CH<sub>3</sub>CHO',
+          group: '醛 (−CHO)',
+          svg: wrapSvg(
+            svgText(62, 56, 'CH₃') + svgBond(84, 56, 108, 56) + svgText(120, 56, 'C') +
+            svgDoubleBondV(120, 44, 24, '#dc2626') + svgText(120, 14, 'O', '#dc2626') +
+            svgBond(131, 56, 154, 56) + svgText(166, 56, 'H', '#dc2626')
+          )
+        },
+        ethanoic_acid: {
+          name: '乙酸',
+          formulaHtml: 'CH<sub>3</sub>COOH',
+          group: '羧酸 (−COOH)',
+          svg: wrapSvg(
+            svgText(58, 56, 'CH₃') + svgBond(80, 56, 104, 56) + svgText(116, 56, 'C') +
+            svgDoubleBondV(116, 44, 24, '#dc2626') + svgText(116, 14, 'O', '#dc2626') +
+            svgBond(127, 56, 148, 56, '#dc2626') + svgText(168, 56, 'OH', '#dc2626')
+          )
+        },
+        methyl_ethanoate: {
+          name: '乙酸甲酯',
+          formulaHtml: 'CH<sub>3</sub>COOCH<sub>3</sub>',
+          group: '酯 (−COO−)',
+          svg: wrapSvg(
+            svgText(38, 56, 'CH₃') + svgBond(59, 56, 78, 56) + svgText(89, 56, 'C') +
+            svgDoubleBondV(89, 44, 24, '#dc2626') + svgText(89, 14, 'O', '#dc2626') +
+            svgBond(99, 56, 118, 56, '#dc2626') + svgText(129, 56, 'O', '#dc2626') +
+            svgBond(140, 56, 160, 56, '#dc2626') + svgText(182, 56, 'CH₃')
+          )
+        },
+        ethanamide: {
+          name: '乙酰胺',
+          formulaHtml: 'CH<sub>3</sub>CONH<sub>2</sub>',
+          group: '酰胺 (−CONH₂)',
+          svg: wrapSvg(
+            svgText(54, 56, 'CH₃') + svgBond(76, 56, 98, 56) + svgText(110, 56, 'C') +
+            svgDoubleBondV(110, 44, 24, '#dc2626') + svgText(110, 14, 'O', '#dc2626') +
+            svgBond(121, 56, 142, 56, '#2563eb') + svgText(164, 56, 'NH₂', '#2563eb')
+          )
+        },
+        propane: {
+          name: '丙烷',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>CH<sub>3</sub>',
+          group: '烷烴 (C−C)',
+          svg: wrapSvg(
+            svgText(46, 48, 'CH₃') + svgBond(67, 48, 89, 48) + svgText(110, 48, 'CH₂') +
+            svgBond(131, 48, 153, 48) + svgText(174, 48, 'CH₃')
+          )
+        },
+        propene: {
+          name: '丙烯',
+          formulaHtml: 'CH<sub>3</sub>CH=CH<sub>2</sub>',
+          group: '烯烴 (C=C)',
+          svg: wrapSvg(
+            svgText(44, 48, 'CH₃') + svgBond(65, 48, 86, 48) + svgText(104, 48, 'CH') +
+            svgDoubleBondH(122, 152, 48) + svgText(174, 48, 'CH₂')
+          )
+        },
+        propan_1_ol: {
+          name: '丙-1-醇',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH',
+          group: '一級醇 (1° 醇)',
+          svg: wrapSvg(
+            svgText(28, 48, 'CH₃', '#1e293b', 13) + svgBond(47, 48, 63, 48) +
+            svgText(82, 48, 'CH₂', '#1e293b', 13) + svgBond(101, 48, 117, 48) +
+            svgText(136, 48, 'CH₂', '#1e293b', 13) + svgBond(155, 48, 173, 48, '#dc2626') +
+            svgText(191, 48, 'OH', '#dc2626', 14)
+          )
+        },
+        propan_2_ol: {
+          name: '丙-2-醇',
+          formulaHtml: 'CH<sub>3</sub>CH(OH)CH<sub>3</sub>',
+          group: '二級醇 (2° 醇)',
+          svg: wrapSvg(
+            svgText(48, 34, 'CH₃') + svgBond(69, 34, 92, 34) + svgText(110, 34, 'CH') +
+            svgBond(128, 34, 151, 34) + svgText(172, 34, 'CH₃') +
+            svgBond(110, 45, 110, 64, '#dc2626') + svgText(110, 76, 'OH', '#dc2626')
+          )
+        },
+        tert_butanol: {
+          name: '2-甲基丙-2-醇',
+          formulaHtml: '(CH<sub>3</sub>)<sub>3</sub>COH',
+          group: '三級醇 (3° 醇)',
+          svg: wrapSvg(
+            svgText(110, 14, 'CH₃', '#1e293b', 13) + svgBond(110, 24, 110, 38) +
+            svgText(56, 48, 'CH₃', '#1e293b', 13) + svgBond(76, 48, 98, 48) +
+            svgText(110, 48, 'C', '#1e293b', 14) +
+            svgBond(122, 48, 144, 48, '#dc2626') + svgText(164, 48, 'OH', '#dc2626', 14) +
+            svgBond(110, 58, 110, 72) + svgText(110, 82, 'CH₃', '#1e293b', 13)
+          )
+        },
+        propanal: {
+          name: '丙醛',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>CHO',
+          group: '醛 (−CHO)',
+          svg: wrapSvg(
+            svgText(32, 56, 'CH₃', '#1e293b', 13) + svgBond(51, 56, 68, 56) +
+            svgText(87, 56, 'CH₂', '#1e293b', 13) + svgBond(106, 56, 124, 56) +
+            svgText(135, 56, 'C') + svgDoubleBondV(135, 44, 24, '#dc2626') +
+            svgText(135, 14, 'O', '#dc2626') + svgBond(146, 56, 168, 56) + svgText(180, 56, 'H', '#dc2626')
+          )
+        },
+        propanone: {
+          name: '丙酮',
+          formulaHtml: 'CH<sub>3</sub>COCH<sub>3</sub>',
+          group: '酮 (C=O)',
+          svg: wrapSvg(
+            svgText(52, 56, 'CH₃') + svgBond(73, 56, 98, 56) + svgText(110, 56, 'C') +
+            svgDoubleBondV(110, 44, 24, '#dc2626') + svgText(110, 14, 'O', '#dc2626') +
+            svgBond(122, 56, 147, 56) + svgText(168, 56, 'CH₃')
+          )
+        },
+        propanoic_acid: {
+          name: '丙酸',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>COOH',
+          group: '羧酸 (−COOH)',
+          svg: wrapSvg(
+            svgText(30, 56, 'CH₃', '#1e293b', 13) + svgBond(49, 56, 66, 56) +
+            svgText(85, 56, 'CH₂', '#1e293b', 13) + svgBond(104, 56, 122, 56) +
+            svgText(133, 56, 'C') + svgDoubleBondV(133, 44, 24, '#dc2626') +
+            svgText(133, 14, 'O', '#dc2626') + svgBond(144, 56, 164, 56, '#dc2626') +
+            svgText(184, 56, 'OH', '#dc2626')
+          )
+        },
+        chloropropane_1: {
+          name: '1-氯丙烷',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>Cl',
+          group: '一級鹵烷 (1-Cl)',
+          svg: wrapSvg(
+            svgText(28, 48, 'CH₃', '#1e293b', 13) + svgBond(47, 48, 63, 48) +
+            svgText(82, 48, 'CH₂', '#1e293b', 13) + svgBond(101, 48, 117, 48) +
+            svgText(136, 48, 'CH₂', '#1e293b', 13) + svgBond(155, 48, 173, 48, '#059669') +
+            svgText(188, 48, 'Cl', '#059669', 14)
+          )
+        },
+        chloropropane_2: {
+          name: '2-氯丙烷',
+          formulaHtml: 'CH<sub>3</sub>CHClCH<sub>3</sub>',
+          group: '二級鹵烷 (2-Cl)',
+          svg: wrapSvg(
+            svgText(48, 34, 'CH₃') + svgBond(69, 34, 92, 34) + svgText(110, 34, 'CH') +
+            svgBond(128, 34, 151, 34) + svgText(172, 34, 'CH₃') +
+            svgBond(110, 45, 110, 64, '#059669') + svgText(110, 76, 'Cl', '#059669')
+          )
+        },
+        bromopropane_2: {
+          name: '2-溴丙烷',
+          formulaHtml: 'CH<sub>3</sub>CHBrCH<sub>3</sub>',
+          group: '二級鹵烷 (2-Br)',
+          svg: wrapSvg(
+            svgText(48, 34, 'CH₃') + svgBond(69, 34, 92, 34) + svgText(110, 34, 'CH') +
+            svgBond(128, 34, 151, 34) + svgText(172, 34, 'CH₃') +
+            svgBond(110, 45, 110, 64, '#059669') + svgText(110, 76, 'Br', '#059669')
+          )
+        },
+        dibromopropane_1_2: {
+          name: '1,2-二溴丙烷',
+          formulaHtml: 'CH<sub>3</sub>CHBrCH<sub>2</sub>Br',
+          group: '鄰二鹵烷 (雙 Br)',
+          svg: wrapSvg(
+            svgText(44, 34, 'CH₃') + svgBond(65, 34, 86, 34) + svgText(104, 34, 'CH') +
+            svgBond(122, 34, 144, 34) + svgText(164, 34, 'CH₂') +
+            svgBond(104, 45, 104, 64, '#059669') + svgText(104, 76, 'Br', '#059669') +
+            svgBond(164, 45, 164, 64, '#059669') + svgText(164, 76, 'Br', '#059669')
+          )
+        },
+        propanediol_1_2: {
+          name: '丙-1,2-二醇',
+          formulaHtml: 'CH<sub>3</sub>CH(OH)CH<sub>2</sub>OH',
+          group: '鄰二醇 (雙 −OH)',
+          svg: wrapSvg(
+            svgText(44, 34, 'CH₃') + svgBond(65, 34, 86, 34) + svgText(104, 34, 'CH') +
+            svgBond(122, 34, 144, 34) + svgText(164, 34, 'CH₂') +
+            svgBond(104, 45, 104, 64, '#dc2626') + svgText(104, 76, 'OH', '#dc2626') +
+            svgBond(164, 45, 164, 64, '#dc2626') + svgText(164, 76, 'OH', '#dc2626')
+          )
+        },
+        propanamide: {
+          name: '丙酰胺',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>',
+          group: '酰胺 (−CONH₂)',
+          svg: wrapSvg(
+            svgText(28, 56, 'CH₃', '#1e293b', 13) + svgBond(47, 56, 63, 56) +
+            svgText(82, 56, 'CH₂', '#1e293b', 13) + svgBond(101, 56, 118, 56) +
+            svgText(129, 56, 'C') + svgDoubleBondV(129, 44, 24, '#dc2626') +
+            svgText(129, 14, 'O', '#dc2626') + svgBond(140, 56, 159, 56, '#2563eb') +
+            svgText(182, 56, 'NH₂', '#2563eb')
+          )
+        },
+        methyl_propanoate: {
+          name: '丙酸甲酯',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>3</sub>',
+          group: '酯 (−COO−)',
+          svg: wrapSvg(
+            svgText(22, 56, 'CH₃', '#1e293b', 12) + svgBond(39, 56, 52, 56) +
+            svgText(70, 56, 'CH₂', '#1e293b', 12) + svgBond(87, 56, 101, 56) +
+            svgText(111, 56, 'C', '#1e293b', 13) + svgDoubleBondV(111, 44, 25, '#dc2626') +
+            svgText(111, 15, 'O', '#dc2626', 13) + svgBond(120, 56, 136, 56, '#dc2626') +
+            svgText(146, 56, 'O', '#dc2626', 13) + svgBond(156, 56, 172, 56, '#dc2626') +
+            svgText(192, 56, 'CH₃', '#1e293b', 12)
+          )
+        },
+        benzoic_acid: {
+          name: '苯甲酸',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>COOH',
+          group: '苯環 + 羧酸',
+          svg: wrapSvg(
+            svgBenzene(64, 52, 22) + svgBond(86, 52, 110, 52) + svgText(121, 52, 'C') +
+            svgDoubleBondV(121, 40, 21, '#dc2626') + svgText(121, 12, 'O', '#dc2626') +
+            svgBond(132, 52, 152, 52, '#dc2626') + svgText(172, 52, 'OH', '#dc2626')
+          )
+        },
+        benzyl_alcohol: {
+          name: '苯甲醇',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CH<sub>2</sub>OH',
+          group: '苯環 + 一級醇',
+          svg: wrapSvg(
+            svgBenzene(64, 48, 22) + svgBond(86, 48, 108, 48) + svgText(128, 48, 'CH₂') +
+            svgBond(149, 48, 169, 48, '#dc2626') + svgText(187, 48, 'OH', '#dc2626')
+          )
+        },
+        benzyl_benzoate: {
+          name: '苯甲酸苯甲酯',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>COOCH<sub>2</sub>C<sub>6</sub>H<sub>5</sub>',
+          group: '雙苯環 + 酯基',
+          svg: wrapSvg(
+            svgBenzene(36, 54, 18) + svgBond(54, 54, 70, 54) + svgText(80, 54, 'C', '#1e293b', 13) +
+            svgDoubleBondV(80, 42, 24, '#dc2626') + svgText(80, 14, 'O', '#dc2626', 13) +
+            svgBond(89, 54, 105, 54, '#dc2626') + svgText(115, 54, 'O', '#dc2626', 13) +
+            svgBond(125, 54, 140, 54, '#dc2626') + svgText(157, 54, 'CH₂', '#1e293b', 12) +
+            svgBond(174, 54, 188, 54) + svgBenzene(206, 54, 18),
+            '0 0 242 90'
+          )
+        },
+        benzaldehyde: {
+          name: '苯甲醛',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CHO',
+          group: '苯環 + 醛基',
+          svg: wrapSvg(
+            svgBenzene(66, 52, 22) + svgBond(88, 52, 112, 52) + svgText(123, 52, 'C') +
+            svgDoubleBondV(123, 40, 21, '#dc2626') + svgText(123, 12, 'O', '#dc2626') +
+            svgBond(134, 52, 156, 52) + svgText(168, 52, 'H', '#dc2626')
+          )
+        },
+        benzyl_bromide: {
+          name: '苄基溴 (溴甲基苯)',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CH<sub>2</sub>Br',
+          group: '苯環 + 鹵烷',
+          svg: wrapSvg(
+            svgBenzene(64, 48, 22) + svgBond(86, 48, 108, 48) + svgText(128, 48, 'CH₂') +
+            svgBond(149, 48, 169, 48, '#059669') + svgText(186, 48, 'Br', '#059669')
+          )
+        },
+        ethyl_3_hydroxybutanoate: {
+          name: '3-羥基丁酸乙酯',
+          formulaHtml: 'CH<sub>3</sub>CH(OH)CH<sub>2</sub>COOCH<sub>2</sub>CH<sub>3</sub>',
+          group: '醇基 + 酯基 (雙官能基)',
+          svg: wrapSvg(
+            svgText(24, 34, 'CH₃', '#1e293b', 11) + svgBond(39, 34, 50, 34) +
+            svgText(63, 34, 'CH', '#1e293b', 11) + svgBond(63, 44, 63, 62, '#dc2626') +
+            svgText(63, 73, 'OH', '#dc2626', 12) + svgBond(76, 34, 88, 34) +
+            svgText(104, 34, 'CH₂', '#1e293b', 11) + svgBond(120, 34, 132, 34) +
+            svgText(141, 34, 'C', '#1e293b', 12) + svgDoubleBondV(141, 45, 62, '#dc2626') +
+            svgText(141, 73, 'O', '#dc2626', 12) + svgBond(150, 34, 164, 34, '#dc2626') +
+            svgText(174, 34, 'O', '#dc2626', 12) + svgBond(183, 34, 195, 34, '#dc2626') +
+            svgText(218, 34, 'C₂H₅', '#1e293b', 11),
+            '0 0 242 90'
+          )
+        },
+        hydroxybutanoic_acid_3: {
+          name: '3-羥基丁酸',
+          formulaHtml: 'CH<sub>3</sub>CH(OH)CH<sub>2</sub>COOH',
+          group: '醇基 + 羧酸',
+          svg: wrapSvg(
+            svgText(24, 36, 'CH₃', '#1e293b', 12) + svgBond(41, 36, 54, 36) +
+            svgText(68, 36, 'CH', '#1e293b', 12) + svgBond(68, 47, 68, 64, '#dc2626') +
+            svgText(68, 75, 'OH', '#dc2626', 12) + svgBond(82, 36, 95, 36) +
+            svgText(112, 36, 'CH₂', '#1e293b', 12) + svgBond(129, 36, 143, 36) +
+            svgText(153, 36, 'C', '#1e293b', 13) + svgDoubleBondV(153, 47, 64, '#dc2626') +
+            svgText(153, 75, 'O', '#dc2626', 12) + svgBond(163, 36, 179, 36, '#dc2626') +
+            svgText(197, 36, 'OH', '#dc2626', 13)
+          )
+        },
+        chlorobutanoic_acid_3: {
+          name: '3-氯丁酸',
+          formulaHtml: 'CH<sub>3</sub>CHClCH<sub>2</sub>COOH',
+          group: '鹵烷 + 羧酸',
+          svg: wrapSvg(
+            svgText(24, 36, 'CH₃', '#1e293b', 12) + svgBond(41, 36, 54, 36) +
+            svgText(68, 36, 'CH', '#1e293b', 12) + svgBond(68, 47, 68, 64, '#059669') +
+            svgText(68, 75, 'Cl', '#059669', 13) + svgBond(82, 36, 95, 36) +
+            svgText(112, 36, 'CH₂', '#1e293b', 12) + svgBond(129, 36, 143, 36) +
+            svgText(153, 36, 'C', '#1e293b', 13) + svgDoubleBondV(153, 47, 64, '#dc2626') +
+            svgText(153, 75, 'O', '#dc2626', 12) + svgBond(163, 36, 179, 36, '#dc2626') +
+            svgText(197, 36, 'OH', '#dc2626', 13)
+          )
+        },
+        pentan_3_one: {
+          name: '戊-3-酮',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>COCH<sub>2</sub>CH<sub>3</sub>',
+          group: '酮 (C=O)',
+          svg: wrapSvg(
+            svgText(46, 56, 'C₂H₅') + svgBond(70, 56, 96, 56) + svgText(110, 56, 'C') +
+            svgDoubleBondV(110, 44, 24, '#dc2626') + svgText(110, 14, 'O', '#dc2626') +
+            svgBond(124, 56, 150, 56) + svgText(174, 56, 'C₂H₅')
+          )
+        },
+        pentan_3_ol: {
+          name: '戊-3-醇',
+          formulaHtml: 'CH<sub>3</sub>CH<sub>2</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub>',
+          group: '二級醇 (2° 醇)',
+          svg: wrapSvg(
+            svgText(46, 34, 'C₂H₅') + svgBond(70, 34, 92, 34) + svgText(110, 34, 'CH') +
+            svgBond(128, 34, 150, 34) + svgText(174, 34, 'C₂H₅') +
+            svgBond(110, 45, 110, 64, '#dc2626') + svgText(110, 76, 'OH', '#dc2626')
+          )
+        },
+        cinnamaldehyde: {
+          name: '肉桂醛 (3-苯基丙-2-烯醛)',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CH=CHCHO',
+          group: '苯環 + C=C + 醛基',
+          svg: wrapSvg(
+            svgBenzene(34, 54, 18) + svgBond(52, 54, 67, 54) + svgText(82, 54, 'CH', '#1e293b', 12) +
+            svgDoubleBondH(96, 120, 54) + svgText(134, 54, 'CH', '#1e293b', 12) +
+            svgBond(149, 54, 164, 54) + svgText(174, 54, 'C', '#1e293b', 13) +
+            svgDoubleBondV(174, 42, 24, '#dc2626') + svgText(174, 14, 'O', '#dc2626', 13) +
+            svgBond(184, 54, 202, 54) + svgText(214, 54, 'H', '#dc2626', 13),
+            '0 0 236 90'
+          )
+        },
+        cinnamyl_alcohol: {
+          name: '3-苯基丙-2-烯-1-醇',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CH=CHCH<sub>2</sub>OH',
+          group: '苯環 + C=C + 1° 醇',
+          svg: wrapSvg(
+            svgBenzene(32, 48, 18) + svgBond(50, 48, 63, 48) + svgText(78, 48, 'CH', '#1e293b', 12) +
+            svgDoubleBondH(92, 114, 48) + svgText(128, 48, 'CH', '#1e293b', 12) +
+            svgBond(142, 48, 155, 48) + svgText(173, 48, 'CH₂', '#1e293b', 12) +
+            svgBond(190, 48, 204, 48, '#dc2626') + svgText(220, 48, 'OH', '#dc2626', 13),
+            '0 0 240 90'
+          )
+        },
+        phenylpropan_1_ol: {
+          name: '3-苯基丙-1-醇',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>OH',
+          group: '苯環 + 1° 醇',
+          svg: wrapSvg(
+            svgBenzene(32, 48, 18) + svgBond(50, 48, 62, 48) + svgText(80, 48, 'CH₂', '#1e293b', 11) +
+            svgBond(96, 48, 108, 48) + svgText(126, 48, 'CH₂', '#1e293b', 11) +
+            svgBond(142, 48, 154, 48) + svgText(172, 48, 'CH₂', '#1e293b', 11) +
+            svgBond(189, 48, 203, 48, '#dc2626') + svgText(219, 48, 'OH', '#dc2626', 13),
+            '0 0 240 90'
+          )
+        },
+        phenylpropanoic_acid: {
+          name: '3-苯基丙酸',
+          formulaHtml: 'C<sub>6</sub>H<sub>5</sub>CH<sub>2</sub>CH<sub>2</sub>COOH',
+          group: '苯環 + 羧酸',
+          svg: wrapSvg(
+            svgBenzene(32, 54, 18) + svgBond(50, 54, 62, 54) + svgText(80, 54, 'CH₂', '#1e293b', 11) +
+            svgBond(96, 54, 108, 54) + svgText(126, 54, 'CH₂', '#1e293b', 11) +
+            svgBond(142, 54, 156, 54) + svgText(166, 54, 'C', '#1e293b', 13) +
+            svgDoubleBondV(166, 42, 24, '#dc2626') + svgText(166, 14, 'O', '#dc2626', 13) +
+            svgBond(176, 54, 193, 54, '#dc2626') + svgText(212, 54, 'OH', '#dc2626', 13),
+            '0 0 236 90'
+          )
+        },
+        no_reaction: {
+          name: '沒有反應',
+          formulaHtml: '× 無化學變化',
+          group: '三級醇不發生氧化',
+          svg: wrapSvg(
+            `<circle cx="110" cy="45" r="28" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5"/>` +
+            `<line x1="92" y1="27" x2="128" y2="63" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>` +
+            `<line x1="128" y1="27" x2="92" y2="63" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>`
+          )
+        }
+      };
+
+      // ============================================================
+      // 3. 模組 A：19 條 Mindmap 單步快刷卡（含 DSE 近似干擾項與精準解析）
+      // ============================================================
+      const FLASHCARDS = [
+        {
+          id: 'FC-1', cat: 'hydrocarbon', badge: '烷烴取代反應',
+          start: 'ethane', target: 'chloroethane',
+          options: [
+            { text: 'Cl<sub>2</sub>，紫外光（或加熱）', correct: true },
+            { text: 'Cl<sub>2</sub>（溶於有機溶劑，黑暗室溫）', correct: false, trap: '烷烴與氯氣的取代反應必須提供「紫外光（或熱能）」以引發自由基反應，黑暗室溫下不會反應！' },
+            { text: 'HCl(aq)，室溫', correct: false, trap: '烷烴不含雙鍵也不含羥基，不能與 HCl 發生反應。' },
+            { text: 'NaCl(aq)，回流加熱', correct: false, trap: '烷烴化學性質不活潑，不會與氯化鈉水溶液反應。' }
+          ],
+          explain: '烷烴與鹵素（Cl₂ 或 Br₂）在紫外光（或加熱）下發生取代反應生成鹵烷。'
+        },
+        {
+          id: 'FC-2', cat: 'hydrocarbon', badge: '烯烴催化加氫',
+          start: 'ethene', target: 'ethane',
+          options: [
+            { text: 'H<sub>2</sub>，Pt（或 Ni），加熱', correct: true },
+            { text: 'H<sub>2</sub>，室溫（無催化劑）', correct: false, trap: '烯烴加氫必須使用鉑（Pt）或鎳（Ni）作為催化劑並加熱，不可漏寫催化劑！' },
+            { text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: 'DSE 常見陷阱！LiAlH₄ 與 NaBH₄ 均不能還原非極性的碳-碳雙鍵（C=C）！' },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '濃 H₂SO₄ 加熱是用於「醇的脫水」生成烯烴，而不是把烯烴變烷烴。' }
+          ],
+          explain: '碳-碳雙鍵（C=C）加氫變成烷烴必須使用 H₂，並配合 Pt（或 Ni）催化劑及加熱。'
+        },
+        {
+          id: 'FC-3', cat: 'hydrocarbon', badge: '烯烴加鹵化氫（馬氏規則）',
+          start: 'propene', target: 'chloropropane_2',
+          options: [
+            { text: 'HCl', correct: true },
+            { text: 'Cl<sub>2</sub>，紫外光', correct: false, trap: 'Cl₂ 與紫外光用於烷烴取代，且加入烯烴會生成二氯烷而非 2-氯丙烷。' },
+            { text: 'Cl<sub>2</sub>（溶於有機溶劑中）', correct: false, trap: 'Cl₂（有機溶劑）會把兩個 Cl 同時加到雙鍵上，生成 1,2-二氯丙烷（二鹵烷）。' },
+            { text: 'NaCl(aq)，加熱', correct: false, trap: '烯烴需與鹵化氫（HCl / HBr）進行加成反應，不能用 NaCl(aq)。' }
+          ],
+          explain: '丙烯與 HCl 發生加成反應，根據馬氏規則，主產物為 2-氯丙烷（常用於「官能基移位」合成策略）。'
+        },
+        {
+          id: 'FC-4', cat: 'hydrocarbon', badge: '烯烴加鹵素',
+          start: 'propene', target: 'dibromopropane_1_2',
+          options: [
+            { text: 'Br<sub>2</sub>（溶於有機溶劑中）', correct: true },
+            { text: 'Br<sub>2</sub>，紫外光', correct: false, trap: 'DSE 失分點！烯烴與溴的加成在室溫有機溶劑中即時發生，不需寫「紫外光」（寫紫外光會與烷烴取代混淆）。' },
+            { text: 'HBr', correct: false, trap: 'HBr 只會引入 1 個溴原子（生成一溴烷 CH₃CHBrCH₃），無法生成二溴烷！' },
+            { text: 'NaBr(aq)，濃 H<sub>2</sub>SO<sub>4</sub>', correct: false, trap: '二鹵烷由烯烴直接與 Br₂（溶於有機溶劑）加成製得，最直接標準。' }
+          ],
+          explain: '看到目標產物是「鄰二鹵烷（相鄰碳上各有一個 Br）」，必定是烯烴與 Br₂（溶於有機溶劑）的加成反應！'
+        },
+        {
+          id: 'FC-5', cat: 'hydrocarbon', badge: '烯烴溫和氧化',
+          start: 'propene', target: 'propanediol_1_2',
+          options: [
+            { text: '冷稀 KMnO<sub>4</sub> / OH<sup>−</sup>(aq)', correct: true },
+            { text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '熱酸化 KMnO₄ 氧化力過強，會將 C=C 雙鍵完全氧化斷裂，無法停留在二醇！' },
+            { text: 'NaOH(aq)，加熱', correct: false, trap: 'NaOH(aq) 加熱是用於「鹵烷水解」成醇，烯烴不會直接與 NaOH 反應生成二醇。' },
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，蒸餾', correct: false, trap: '酸化重鉻酸鉀用於醇的氧化，不能把烯烴氧化為鄰二醇。' }
+          ],
+          explain: '烯烴與「冷稀鹼性高錳酸鉀（冷稀 KMnO₄/OH⁻(aq)）」反應可生成鄰二醇（如丙-1,2-二醇）。'
+        },
+        {
+          id: 'FC-6', cat: 'alcohol', badge: '鹵烷水解反應',
+          start: 'chloroethane', target: 'ethanol',
+          options: [
+            { text: 'NaOH(aq)，加熱（或回流加熱）', correct: true },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '濃 H₂SO₄ 加熱是醇的「脫水反應」，不是鹵烷水解！' },
+            { text: 'H<sub>2</sub>O，室溫', correct: false, trap: '純水在室溫下水解鹵烷極慢，DSE 標準試劑必須寫 NaOH(aq) 並加熱！' },
+            { text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 是還原醛與酮的還原劑，不能把鹵烷取代成醇。' }
+          ],
+          explain: '鹵烷與氫氧化鈉水溶液（NaOH(aq)）加熱（或回流加熱）發生取代（水解）反應生成醇。'
+        },
+        {
+          id: 'FC-7', cat: 'alcohol', badge: '醇的取代反應',
+          start: 'ethanol', target: 'chloroethane',
+          options: [
+            { text: 'HCl（或 PCl<sub>3</sub>）', correct: true },
+            { text: 'Cl<sub>2</sub>，紫外光', correct: false, trap: 'Cl₂ 與紫外光用於烷烴的自由基取代，無法選擇性地把 −OH 換成 −Cl！' },
+            { text: 'NaCl(aq)，加熱', correct: false, trap: '氯離子在中性水溶液難以直接取代醇的 −OH，必須使用濃 HCl 或 PCl₃。' },
+            { text: 'NaOH(aq)，加熱', correct: false, trap: '方向相反！NaOH(aq) 加熱是把鹵烷變回醇。' }
+          ],
+          explain: '符合 DSE 標準：將醇轉化為氯烷可使用濃 HCl 或 PCl₃（若製備溴烷則用 HBr 或 PBr₃）。'
+        },
+        {
+          id: 'FC-8', cat: 'alcohol', badge: '醇的脫水反應',
+          start: 'propan_1_ol', target: 'propene',
+          options: [
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱（或 Al<sub>2</sub>O<sub>3</sub>，加熱）', correct: true },
+            { text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: 'DSE 必扣分陷阱！醇的脫水必須使用「濃」H₂SO₄ 作為脫水劑，稀硫酸含大量水分無法脫水！' },
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '酸化重鉻酸鉀會把丙-1-醇「氧化」成丙酸，而不是脫水成丙烯。' },
+            { text: 'NaOH(aq)，加熱', correct: false, trap: 'NaOH(aq) 加熱用於鹵烷或酯的水解，不能使醇脫水成烯烴。' }
+          ],
+          explain: '醇在「濃 H₂SO₄ 加熱」（或以灼熱 Al₂O₃ 催化）條件下脫去水分子生成烯烴。'
+        },
+        {
+          id: 'FC-9', cat: 'alcohol', badge: '1° 醇受控氧化（DSE 高頻陷阱）',
+          start: 'ethanol', target: 'ethanal',
+          options: [
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，蒸餾', correct: true },
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: 'DSE 經典失分陷阱！「回流加熱」會令生成的乙醛留在燒瓶內繼續被完全氧化成乙酸，停不到乙醛！' },
+            { text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，蒸餾', correct: false, trap: 'KMnO₄ 氧化力過強，通常會直接將一級醇氧化至羧酸，製備醛必須選用 K₂Cr₂O₇/H⁺(aq) 並即時蒸餾！' },
+            { text: 'NaBH<sub>4</sub>', correct: false, trap: '方向相反！NaBH₄ 是還原劑（把乙醛還原回乙醇），而非氧化劑。' }
+          ],
+          explain: '要將一級醇停留在「醛」階段，必須用酸化重鉻酸鉀 K₂Cr₂O₇/H⁺(aq) 並即時「蒸餾」收集沸點較低的醛！'
+        },
+        {
+          id: 'FC-10', cat: 'alcohol', badge: '1° 醇完全氧化',
+          start: 'ethanol', target: 'ethanoic_acid',
+          options: [
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq) 或 KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，蒸餾', correct: false, trap: '使用「蒸餾」會在中途把乙醛蒸出，無法確保完全氧化成乙酸，必須寫「回流加熱」！' },
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>(aq)，回流加熱（漏寫酸化）', correct: false, trap: 'DSE 扣分細節！重鉻酸鉀或高錳酸鉀必須在「酸性介質 / H⁺(aq)」下才具強氧化力！' },
+            { text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: '方向相反！LiAlH₄ 是強還原劑（把乙酸還原為乙醇）。' }
+          ],
+          explain: '一級醇完全氧化為羧酸，DSE 接受酸化 K₂Cr₂O₇/H⁺(aq) 或酸化 KMnO₄/H⁺(aq)，條件必須為「回流加熱」。'
+        },
+        {
+          id: 'FC-11', cat: 'alcohol', badge: '2° 醇的氧化',
+          start: 'propan_2_ol', target: 'propanone',
+          options: [
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq) 或 KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+            { text: 'NaBH<sub>4</sub>', correct: false, trap: '混淆氧化與還原！二級醇變成酮是「氧化」反應，NaBH₄ 是還原劑（酮 → 二級醇）。' },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '濃 H₂SO₄ 加熱會令丙-2-醇脫水變成丙烯，而非氧化成丙酮。' },
+            { text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: 'H₂/Pt 是加氫還原試劑，不能氧化二級醇。' }
+          ],
+          explain: '二級醇經酸化 K₂Cr₂O₇/H⁺(aq) 或 KMnO₄/H⁺(aq) 回流加熱可氧化為酮，且酮不會再被進一步氧化。'
+        },
+        {
+          id: 'FC-12', cat: 'alcohol', badge: '3° 醇的氧化測試',
+          start: 'tert_butanol', target: 'no_reaction',
+          prompt: '將三級醇（2-甲基丙-2-醇）與酸化重鉻酸鉀 K₂Cr₂O₇/H⁺(aq) 一起回流加熱，結果會如何？',
+          options: [
+            { text: '沒有反應（三級醇不易被氧化，溶液維持橙色）', correct: true },
+            { text: '氧化生成酮（溶液由橙色變綠色）', correct: false, trap: '只有「二級醇」才會氧化成酮！三級醇的 −OH 所連碳原子沒有氫原子，無法被氧化。' },
+            { text: '氧化生成羧酸（溶液由橙色變綠色）', correct: false, trap: '只有「一級醇」回流氧化才會生成羧酸，三級醇不會發生此氧化反應。' },
+            { text: '直接脫水生成烯烴', correct: false, trap: '酸化重鉻酸鉀水溶液是氧化劑而非濃硫酸脫水劑，三級醇在此條件下沒有氧化反應。' }
+          ],
+          explain: '三級醇（3° 醇）與 −OH 相連的碳原子上沒有氫原子，因此不能被酸化重鉻酸鉀氧化（沒有反應）。'
+        },
+        {
+          id: 'FC-13', cat: 'alcohol', badge: '醛的氧化',
+          start: 'ethanal', target: 'ethanoic_acid',
+          options: [
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq) 或 KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+            { text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 會把乙醛「還原」成乙醇，而不是氧化成乙酸！' },
+            { text: '冷稀 KMnO<sub>4</sub> / OH<sup>−</sup>(aq)', correct: false, trap: '冷稀鹼性 KMnO₄ 主要用於烯烴氧化成鄰二醇；氧化醛為羧酸應寫酸化 KMnO₄ 或 K₂Cr₂O₇ 回流加熱。' },
+            { text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: 'LiAlH₄ 是還原劑，會將醛還原回一級醇。' }
+          ],
+          explain: '醛容易被酸化 K₂Cr₂O₇/H⁺(aq) 或酸化 KMnO₄/H⁺(aq) 回流加熱氧化為對應的羧酸。'
+        },
+        {
+          id: 'FC-14', cat: 'alcohol', badge: '醛／酮的還原',
+          start: 'propanone', target: 'propan_2_ol',
+          options: [
+            { text: 'NaBH<sub>4</sub>（或 1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)）', correct: true },
+            { text: 'LiAlH<sub>4</sub>(aq)（直接溶於水中）', correct: false, trap: 'DSE 必扣分陷阱！LiAlH₄ 遇水會劇烈反應分解，必須寫「1. LiAlH₄ / 乾醚，2. H⁺(aq)」！' },
+            { text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '方向相反！酸化重鉻酸鉀是氧化劑，酮不會被它氧化。' },
+            { text: 'NaOH(aq)，加熱', correct: false, trap: 'NaOH(aq) 是水解試劑，無法還原酮的羰基（C=O）。' }
+          ],
+          explain: '酮（或醛）還原為二級醇（或一級醇），最方便安全是用 NaBH₄；用 1. LiAlH₄/乾醚, 2. H⁺(aq) 亦符合 DSE 標準。'
+        },
+        {
+          id: 'FC-15', cat: 'acid', badge: '羧酸的強還原（DSE 必考陷阱）',
+          start: 'ethanoic_acid', target: 'ethanol',
+          options: [
+            { text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+            { text: 'NaBH<sub>4</sub>', correct: false, trap: '超級高頻失分點！NaBH₄ 還原力太弱，只能還原醛和酮，「不能」還原羧酸！必須用 LiAlH₄/乾醚！' },
+            { text: 'LiAlH<sub>4</sub>（漏寫乾醚及第二步 H<sup>+</sup>(aq)）', correct: false, trap: 'DSE 評分非常嚴格：用 LiAlH₄ 還原必須寫明「1. 乾醚」溶劑及「2. H⁺(aq)」酸化步驟，缺一不可！' },
+            { text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: 'H₂/Pt 用於還原碳-碳雙鍵（C=C），不能在常規中五課程條件下將羧酸還原為醇。' }
+          ],
+          explain: '羧酸只能被強還原劑「1. LiAlH₄ / 乾醚，2. H⁺(aq)」還原為一級醇，切忌誤選 NaBH₄！'
+        },
+        {
+          id: 'FC-16', cat: 'acid', badge: '酯化反應',
+          start: 'ethanoic_acid', target: 'methyl_ethanoate',
+          coReactant: '+ 甲醇 (CH₃OH)',
+          options: [
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: true },
+            { text: '稀 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: false, trap: '酯化反應是可逆反應，必須用「濃」H₂SO₄ 兼作催化劑和吸水劑；稀硫酸會促進逆反應（水解）！' },
+            { text: 'NaOH(aq)，回流加熱', correct: false, trap: 'NaOH(aq) 會與乙酸發生酸鹼中和並導致酯的鹼性水解，不能用作酯化催化劑！' },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，室溫', correct: false, trap: '酯化反應在室溫下極慢，必須寫「回流加熱」以加快反應並防止揮發物散失。' }
+          ],
+          explain: '羧酸與醇進行酯化反應必須加入「濃 H₂SO₄」並「回流加熱」。'
+        },
+        {
+          id: 'FC-17', cat: 'acid', badge: '酯的水解（生成羧酸）',
+          start: 'methyl_ethanoate', target: 'ethanoic_acid',
+          coReactant: '（副產物：甲醇）',
+          options: [
+            { text: '1. NaOH(aq) 回流加熱，2. H<sup>+</sup>(aq)（或稀酸回流）', correct: true },
+            { text: 'NaOH(aq)，回流加熱（漏寫酸化）', correct: false, trap: 'DSE 經典扣分位！鹼性水解只會得到羧酸鈉鹽（CH₃COO⁻Na⁺），必須再加「2. H⁺(aq)」才能變回羧酸！' },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: false, trap: '方向相反！濃 H₂SO₄ 回流加熱用於酯化，水解酯需要水（稀酸或鹼水溶液）。' },
+            { text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: 'LiAlH₄ 會把酯還原成醇，而不會水解出乙酸。' }
+          ],
+          explain: '酯水解成羧酸：可使用「1. NaOH(aq) 回流加熱，2. H⁺(aq)」完成不可逆水解再酸化，或使用稀酸 H⁺(aq) 回流加熱。'
+        },
+        {
+          id: 'FC-18', cat: 'acid', badge: '羧酸轉化為酰胺',
+          start: 'ethanoic_acid', target: 'ethanamide',
+          options: [
+            { text: '1. PCl<sub>3</sub>（生成酰氯），2. NH<sub>3</sub>，加熱', correct: true },
+            { text: 'NH<sub>3</sub>(aq)，室溫', correct: false, trap: '羧酸直接與氨水在室溫混合只會發生酸鹼中和，生成銨鹽（CH₃COO⁻NH₄⁺），不會生成酰胺！' },
+            { text: '1. HCl，2. NH<sub>3</sub>', correct: false, trap: 'HCl 無法將羧酸轉化為酰氯，必須先使用 PCl₃（或 SOCl₂）將羧酸活化為酰氯，再與 NH₃ 反應！' },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，NH<sub>3</sub>', correct: false, trap: '濃硫酸會直接中和氨氣生成硫酸銨，不能用來由羧酸合成酰胺。' }
+          ],
+          explain: '按照講義 Mindmap：羧酸先與 PCl₃ 反應生成活潑的酰氯（CH₃COCl），再與 NH₃ 加熱即可生成酰胺！'
+        },
+        {
+          id: 'FC-19', cat: 'acid', badge: '酰胺的水解',
+          start: 'ethanamide', target: 'ethanoic_acid',
+          options: [
+            { text: 'H<sup>+</sup>(aq)，加熱（或 1. NaOH(aq) 加熱，2. H<sup>+</sup>(aq)）', correct: true },
+            { text: 'NaOH(aq)，加熱（漏寫酸化）', correct: false, trap: '在鹼性條件下水解酰胺會停留在羧酸根離子（CH₃COO⁻），若目標是羧酸必須補上「2. H⁺(aq)」！' },
+            { text: '1. PCl<sub>3</sub>，2. NH<sub>3</sub>', correct: false, trap: '方向相反！這是將羧酸合成為酰胺的試劑。' },
+            { text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '酰胺水解需要「稀酸水溶液 H⁺(aq)」提供水分子並加熱。' }
+          ],
+          explain: '酰胺經稀酸 H⁺(aq) 加熱水解（或先鹼水解加熱再加 H⁺(aq) 酸化）即可轉化回羧酸。'
+        }
+      ];
+
+      // ============================================================
+      // 4. 模組 B：工作紙第 1–16 題多步合成闖關題庫（嚴格按工作紙順序）
+      //    每一步支援等效 DSE 試劑判定（correct: true 可有多項或標註等效）
+      // ============================================================
+      const ROUTES = [
+        {
+          num: 1,
+          title: '第 1 題：丙-1-醇 ⟶ 丙烷',
+          typeBadge: '醇 → 烷（2 步）',
+          start: 'propan_1_ol',
+          target: 'propane',
+          hint: '醇不能一步直接變成烷烴！工作紙提示：先把醇「脫水」變成烯烴（丙烯），再透過催化加氫變成烷烴。',
+          steps: [
+            {
+              stepTitle: '第 1 步：將丙-1-醇轉化為關鍵中間產物',
+              needIntermediate: true,
+              correctIntermediate: 'propene',
+              intermediateChoices: ['propene', 'propanal', 'chloropropane_1', 'propan_2_ol'],
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '脫水反應必須使用「濃」H₂SO₄，稀硫酸無法脫水！' },
+                { id: 'r3', text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: '醇沒有 C=C 雙鍵，不能直接加氫變成烷烴，必須先脫水成烯！' },
+                { id: 'r4', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '這是氧化反應，會生成丙酸而不是往丙烷的方向走。' }
+              ],
+              successNote: '正確！丙-1-醇經濃 H₂SO₄ 加熱脫水生成丙烯（CH₃CH=CH₂）。'
+            },
+            {
+              stepTitle: '第 2 步：將丙烯轉化為最終產物丙烷',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'H<sub>2</sub>，Pt（或 Ni），加熱', correct: true },
+                { id: 'r2', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: 'LiAlH₄ 不能還原碳-碳雙鍵（C=C）！' },
+                { id: 'r3', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 只還原醛和酮，不能加氫還原烯烴！' },
+                { id: 'r4', text: 'HCl', correct: false, trap: '加 HCl 會變成 2-氯丙烷（鹵烷），不是丙烷！' }
+              ],
+              successNote: '完成第 1 題！丙烯經 H₂、Pt 催化加熱加氫即得丙烷。'
+            }
+          ]
+        },
+        {
+          num: 2,
+          title: '第 2 題：丙-1-醇 ⟶ 1,2-二溴丙烷',
+          typeBadge: '醇 → 二鹵烷（2 步）',
+          start: 'propan_1_ol',
+          target: 'dibromopropane_1_2',
+          hint: '工作紙提示：目標物是「鄰二鹵烷」（有兩個相鄰的 Br），必然涉及碳-碳雙鍵（烯烴）的加成反應！先將醇脫水成丙烯。',
+          steps: [
+            {
+              stepTitle: '第 1 步：由丙-1-醇製備不飽和中間產物',
+              needIntermediate: true,
+              correctIntermediate: 'propene',
+              intermediateChoices: ['propene', 'bromopropane_2', 'propan_2_ol', 'propanal'],
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: 'HBr', correct: false, trap: '直接加 HBr 只會把 −OH 換成 1 個 Br（生成 1-溴丙烷），無法引入相鄰兩個 Br！' },
+                { id: 'r3', text: 'Br<sub>2</sub>（溶於有機溶劑中）', correct: false, trap: '醇本身沒有 C=C 雙鍵，不能直接與 Br₂ 發生加成反應！' },
+                { id: 'r4', text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '醇脫水必須用「濃」H₂SO₄ 加熱！' }
+              ],
+              successNote: '正確！先以濃 H₂SO₄ 加熱脫水得到丙烯（CH₃CH=CH₂）。'
+            },
+            {
+              stepTitle: '第 2 步：將丙烯加成轉化為 1,2-二溴丙烷',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'Br<sub>2</sub>（溶於有機溶劑中）', correct: true },
+                { id: 'r2', text: 'HBr', correct: false, trap: '加 HBr 只會得到一溴烷（2-溴丙烷），無法生成 1,2-二溴丙烷！' },
+                { id: 'r3', text: 'Br<sub>2</sub>，紫外光', correct: false, trap: '烯烴加成不需要紫外光，寫明「溶於有機溶劑中」才符合 DSE 標準。' },
+                { id: 'r4', text: 'NaOH(aq)，加熱', correct: false, trap: 'NaOH(aq) 是水解試劑，無法引入溴原子。' }
+              ],
+              successNote: '完成第 2 題！丙烯與 Br₂（有機溶劑）加成即得 1,2-二溴丙烷。'
+            }
+          ]
+        },
+        {
+          num: 3,
+          title: '第 3 題：丙-1-醇 ⟶ 2-溴丙烷',
+          typeBadge: '官能基移位（2 步）',
+          start: 'propan_1_ol',
+          target: 'bromopropane_2',
+          hint: '工作紙經典技巧「官能基移位」：−OH 在第 1 號碳，而目標 −Br 在第 2 號碳！直接加 HBr 只會得 1-溴丙烷；必須先脫水成丙烯，再加 HBr（馬氏規則）移位到 2 號碳！',
+          steps: [
+            {
+              stepTitle: '第 1 步：脫去 1 號碳的羥基，製備烯烴中間體',
+              needIntermediate: true,
+              correctIntermediate: 'propene',
+              intermediateChoices: ['propene', 'propan_2_ol', 'propane', 'propanal'],
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: 'HBr', correct: false, trap: '直接加 HBr 會停留在 1 號碳（得 1-溴丙烷），無法把官能基移位到 2 號碳！' },
+                { id: 'r3', text: 'Br<sub>2</sub>（有機溶劑）', correct: false, trap: '醇不能直接與溴進行加成反應。' },
+                { id: 'r4', text: 'NaOH(aq)，加熱', correct: false, trap: '醇不會與 NaOH 發生脫水或移位反應。' }
+              ],
+              successNote: '掌握移位關鍵！先用濃 H₂SO₄ 加熱把丙-1-醇脫水成丙烯。'
+            },
+            {
+              stepTitle: '第 2 步：利用馬氏加成把 Br 引入 2 號碳',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'HBr', correct: true },
+                { id: 'r2', text: 'Br<sub>2</sub>（溶於有機溶劑中）', correct: false, trap: 'Br₂ 會引入兩個溴原子（生成 1,2-二溴丙烷），題目只需要 2-溴丙烷！' },
+                { id: 'r3', text: 'HCl', correct: false, trap: '睇清楚目標物鹵素係 Br（溴）唔係 Cl（氯）呀！' },
+                { id: 'r4', text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: '這會生成丙烷而非 2-溴丙烷。' }
+              ],
+              successNote: '漂亮！丙烯與 HBr 加成的主產物正是 2-溴丙烷（成功完成官能基移位）。'
+            }
+          ]
+        },
+        {
+          num: 4,
+          title: '第 4 題：丙酸 ⟶ 丙烯',
+          typeBadge: '酸 → 醇 → 烯（2 步）',
+          start: 'propanoic_acid',
+          target: 'propene',
+          hint: '工作紙思路：羧酸不能直接脫水成烯！必須先用「強還原劑」將丙酸還原成丙-1-醇，再脫水成丙烯。',
+          steps: [
+            {
+              stepTitle: '第 1 步：將丙酸還原為對應的一級醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_1_ol',
+              intermediateChoices: ['propan_1_ol', 'propan_2_ol', 'propanal', 'chloropropane_1'],
+              reagentChoices: [
+                { id: 'r1', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r2', text: 'NaBH<sub>4</sub>', correct: false, trap: 'DSE 高頻陷阱！NaBH₄ 還原力太弱，完全不能還原羧酸！' },
+                { id: 'r3', text: 'LiAlH<sub>4</sub>(aq)', correct: false, trap: 'LiAlH₄ 遇水劇烈分解，必須寫「1. LiAlH₄ / 乾醚，2. H⁺(aq)」！' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '羧酸不能直接用濃硫酸脫水成烯烴，必須先還原成醇。' }
+              ],
+              successNote: '正確！用 1. LiAlH₄/乾醚, 2. H⁺(aq) 將丙酸還原為丙-1-醇。'
+            },
+            {
+              stepTitle: '第 2 步：將丙-1-醇脫水生成丙烯',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '必須使用「濃」H₂SO₄ 才能使醇脫水！' },
+                { id: 'r3', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '這會把丙-1-醇重新氧化回丙酸！' },
+                { id: 'r4', text: 'NaOH(aq)，加熱', correct: false, trap: 'NaOH(aq) 無法使醇脫水。' }
+              ],
+              successNote: '完成第 4 題！丙酸 → 丙-1-醇 → 丙烯。'
+            }
+          ]
+        },
+        {
+          num: 5,
+          title: '第 5 題：丙酮 ⟶ 丙烷',
+          typeBadge: '酮 → 醇 → 烯 → 烷（3 步）',
+          start: 'propanone',
+          target: 'propane',
+          hint: '工作紙 3 步路線：酮（丙酮）→ 還原為二級醇（丙-2-醇）→ 脫水成烯（丙烯）→ 催化加氫成烷（丙烷）。',
+          steps: [
+            {
+              stepTitle: '第 1 步：將丙酮還原為二級醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_2_ol',
+              intermediateChoices: ['propan_2_ol', 'propan_1_ol', 'propene', 'propanoic_acid'],
+              reagentChoices: [
+                { id: 'r1', text: 'NaBH<sub>4</sub>', correct: true },
+                { id: 'r2', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r3', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: 'KMnO₄ 是氧化劑，而酮變成二級醇需要「還原劑」！' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '酮不能直接脫水，必須先還原為丙-2-醇。' }
+              ],
+              successNote: '正確（符合 DSE 標準：NaBH₄ 或 1. LiAlH₄/乾醚, 2. H⁺(aq) 皆可將酮還原為丙-2-醇）！'
+            },
+            {
+              stepTitle: '第 2 步：將丙-2-醇脫水成烯烴',
+              needIntermediate: true,
+              correctIntermediate: 'propene',
+              intermediateChoices: ['propene', 'chloropropane_2', 'propan_1_ol', 'propanal'],
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '脫水必須用「濃」H₂SO₄！' },
+                { id: 'r3', text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: '醇不能直接加氫變成烷烴，必須先脫水出 C=C 雙鍵！' },
+                { id: 'r4', text: 'HCl', correct: false, trap: '這會生成 2-氯丙烷而非丙烯。' }
+              ],
+              successNote: '正確！丙-2-醇經濃 H₂SO₄ 加熱脫水生成丙烯。'
+            },
+            {
+              stepTitle: '第 3 步：將丙烯催化加氫生成丙烷',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'H<sub>2</sub>，Pt（或 Ni），加熱', correct: true },
+                { id: 'r2', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 不能還原碳-碳雙鍵（C=C）！' },
+                { id: 'r3', text: 'HCl', correct: false, trap: '加 HCl 會生成 2-氯丙烷。' },
+                { id: 'r4', text: '冷稀 KMnO<sub>4</sub> / OH<sup>−</sup>(aq)', correct: false, trap: '這會生成丙-1,2-二醇。' }
+              ],
+              successNote: '太棒了！完成第 5 題 3 步合成（酮 → 2°醇 → 烯 → 烷）。'
+            }
+          ]
+        },
+        {
+          num: 6,
+          title: '第 6 題：丙酸 ⟶ 2-氯丙烷',
+          typeBadge: '酸 → 醇 → 烯 → 鹵烷（3 步移位）',
+          start: 'propanoic_acid',
+          target: 'chloropropane_2',
+          hint: '先觀察碳位！丙酸的羧基在 1 號碳，目標 2-氯丙烷的 Cl 在 2 號碳（需要官能基移位）。路線：丙酸 → 丙-1-醇 → 丙烯 → 2-氯丙烷。',
+          steps: [
+            {
+              stepTitle: '第 1 步：強還原丙酸為一級醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_1_ol',
+              intermediateChoices: ['propan_1_ol', 'propan_2_ol', 'chloropropane_1', 'propene'],
+              reagentChoices: [
+                { id: 'r1', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r2', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 無法還原羧酸！必須用 LiAlH₄/乾醚。' },
+                { id: 'r3', text: 'HCl', correct: false, trap: 'HCl 不能把羧酸直接變成氯烷。' },
+                { id: 'r4', text: 'PCl<sub>3</sub>', correct: false, trap: '羧酸加 PCl₃ 會變成酰氯（CH₃CH₂COCl），無法得到 2-氯丙烷。' }
+              ],
+              successNote: '正確！先還原得到丙-1-醇。'
+            },
+            {
+              stepTitle: '第 2 步：脫水製備丙烯以進行官能基移位',
+              needIntermediate: true,
+              correctIntermediate: 'propene',
+              intermediateChoices: ['propene', 'chloropropane_1', 'propanal', 'propane'],
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: 'HCl', correct: false, trap: '若在此步直接加 HCl，會得到 1-氯丙烷而非題目要的 2-氯丙烷！' },
+                { id: 'r3', text: 'Cl<sub>2</sub>，紫外光', correct: false, trap: '自由基氯代沒有選擇性，不是醇的移位方法。' },
+                { id: 'r4', text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '脫水必須用「濃」H₂SO₄！' }
+              ],
+              successNote: '正確！脫水生成丙烯（CH₃CH=CH₂）。'
+            },
+            {
+              stepTitle: '第 3 步：馬氏加成引入 2 號碳氯原子',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'HCl', correct: true },
+                { id: 'r2', text: 'Cl<sub>2</sub>（溶於有機溶劑中）', correct: false, trap: 'Cl₂ 會加成兩個氯原子，變成 1,2-二氯丙烷！' },
+                { id: 'r3', text: 'HBr', correct: false, trap: '目標產物是 2-「氯」丙烷，請選 HCl！' },
+                { id: 'r4', text: 'NaCl(aq)', correct: false, trap: '烯烴加成必須用 HCl。' }
+              ],
+              successNote: '完成第 6 題！清晰分辨何時需要經由烯烴進行官能基移位。'
+            }
+          ]
+        },
+        {
+          num: 7,
+          title: '第 7 題：丙酸 ⟶ 1-氯丙烷',
+          typeBadge: '酸 → 醇 → 1-鹵烷（2 步・不需移位）',
+          start: 'propanoic_acid',
+          target: 'chloropropane_1',
+          hint: '對比第 6 題！今次目標是「1-氯丙烷」，Cl 就在 1 號碳，完全不需要移位！直接：丙酸 → 丙-1-醇 → 1-氯丙烷即可！',
+          steps: [
+            {
+              stepTitle: '第 1 步：強還原丙酸為丙-1-醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_1_ol',
+              intermediateChoices: ['propan_1_ol', 'propene', 'propan_2_ol', 'propanal'],
+              reagentChoices: [
+                { id: 'r1', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r2', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 不能還原羧酸！' },
+                { id: 'r3', text: 'LiAlH<sub>4</sub>（漏寫乾醚及 H<sup>+</sup>）', correct: false, trap: 'DSE 規定必須寫明「1. 乾醚」與「2. H⁺(aq)」！' },
+                { id: 'r4', text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: 'H₂/Pt 不適用於把羧酸還原成醇。' }
+              ],
+              successNote: '正確！得到丙-1-醇（−OH 已位於 1 號碳）。'
+            },
+            {
+              stepTitle: '第 2 步：將 1 號碳的 −OH 直接取代為 −Cl',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'HCl', correct: true },
+                { id: 'r2', text: 'PCl<sub>3</sub>', correct: true },
+                { id: 'r3', text: 'Cl<sub>2</sub>，紫外光', correct: false, trap: '不能用 Cl₂/紫外光把醇的 −OH 換成 −Cl！' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '這會脫水變成丙烯，多此一舉且無法得到 1-氯丙烷。' }
+              ],
+              successNote: '完成第 7 題！（DSE 同時接受 HCl 或 PCl₃ 將一級醇直接取代為 1-氯烷）'
+            }
+          ]
+        },
+        {
+          num: 8,
+          title: '第 8 題：1-氯丙烷 ⟶ 丙酸',
+          typeBadge: '鹵烷 → 醇 → 酸（2 步）',
+          start: 'chloropropane_1',
+          target: 'propanoic_acid',
+          hint: '鹵烷不能一步直接氧化成羧酸！必須先以 NaOH(aq) 加熱「水解」為丙-1-醇，再以強氧化劑回流加熱氧化為丙酸。',
+          steps: [
+            {
+              stepTitle: '第 1 步：將 1-氯丙烷水解為一級醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_1_ol',
+              intermediateChoices: ['propan_1_ol', 'propan_2_ol', 'propene', 'propanal'],
+              reagentChoices: [
+                { id: 'r1', text: 'NaOH(aq)，加熱', correct: true },
+                { id: 'r2', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '鹵烷不能直接被 KMnO₄ 氧化成羧酸，必須先水解出 −OH！' },
+                { id: 'r3', text: 'H<sub>2</sub>O，室溫', correct: false, trap: '必須使用 NaOH(aq) 並加熱才能有效水解鹵烷！' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '濃 H₂SO₄ 用於醇脫水，不能水解鹵烷。' }
+              ],
+              successNote: '正確！1-氯丙烷水解得到丙-1-醇。'
+            },
+            {
+              stepTitle: '第 2 步：將丙-1-醇完全氧化為丙酸',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+                { id: 'r2', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+                { id: 'r3', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，蒸餾', correct: false, trap: '使用「蒸餾」只會停留在丙醛，無法完全氧化成丙酸！' },
+                { id: 'r4', text: '冷稀 KMnO<sub>4</sub> / OH<sup>−</sup>(aq)', correct: false, trap: '一級醇氧化為羧酸必須用「酸化」氧化劑並「回流加熱」！' }
+              ],
+              successNote: '完成第 8 題！（DSE 同時接受酸化 KMnO₄ 或酸化 K₂Cr₂O₇ 回流加熱）'
+            }
+          ]
+        },
+        {
+          num: 9,
+          title: '第 9 題：丙烯 ⟶ 丙酮',
+          typeBadge: '烯 → 鹵烷 → 2°醇 → 酮（3 步）',
+          start: 'propene',
+          target: 'propanone',
+          hint: '工作紙 Mindmap 路線（限定範圍內不用直接水合）：丙烯 → 加 HCl 得 2-氯丙烷 → 水解得丙-2-醇 → 回流氧化得丙酮！',
+          steps: [
+            {
+              stepTitle: '第 1 步：利用馬氏加成將鹵素引入 2 號碳',
+              needIntermediate: true,
+              correctIntermediate: 'chloropropane_2',
+              intermediateChoices: ['chloropropane_2', 'chloropropane_1', 'dibromopropane_1_2', 'propan_1_ol'],
+              reagentChoices: [
+                { id: 'r1', text: 'HCl', correct: true },
+                { id: 'r2', text: 'NaOH(aq)，加熱', correct: false, trap: '烯烴不能直接與 NaOH(aq) 水解成醇，必須先加 HCl（或 HBr）變成 2-鹵烷！' },
+                { id: 'r3', text: 'Cl<sub>2</sub>（有機溶劑）', correct: false, trap: '這會得到 1,2-二氯丙烷而非一氯烷。' },
+                { id: 'r4', text: '冷稀 KMnO<sub>4</sub> / OH<sup>−</sup>(aq)', correct: false, trap: '這會生成丙-1,2-二醇（兩個 −OH），無法單純得到丙酮。' }
+              ],
+              successNote: '正確！丙烯與 HCl 加成得到 2-氯丙烷（亦可用 HBr 得 2-溴丙烷）。'
+            },
+            {
+              stepTitle: '第 2 步：將 2-氯丙烷水解為二級醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_2_ol',
+              intermediateChoices: ['propan_2_ol', 'propan_1_ol', 'propanoic_acid', 'propanal'],
+              reagentChoices: [
+                { id: 'r1', text: 'NaOH(aq)，加熱', correct: true },
+                { id: 'r2', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '必須先水解成丙-2-醇才能進行氧化！' },
+                { id: 'r3', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '濃硫酸不能水解鹵烷。' },
+                { id: 'r4', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 不能將鹵烷變成醇。' }
+              ],
+              successNote: '正確！2-氯丙烷經 NaOH(aq) 加熱水解成丙-2-醇。'
+            },
+            {
+              stepTitle: '第 3 步：將丙-2-醇氧化為丙酮',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+                { id: 'r2', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+                { id: 'r3', text: 'NaBH<sub>4</sub>', correct: false, trap: '混淆氧化與還原！二級醇變酮需要酸化氧化劑。' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '這會令丙-2-醇重新脫水變回丙烯！' }
+              ],
+              successNote: '完成第 9 題！完美串聯「烯 → 2-鹵烷 → 2°醇 → 酮」。'
+            }
+          ]
+        },
+        {
+          num: 10,
+          title: '第 10 題：丙醛 ⟶ 丙-2-醇',
+          typeBadge: '醛 → 1°醇 → 烯 → 2-鹵烷 → 2°醇（4 步經典）',
+          start: 'propanal',
+          target: 'propan_2_ol',
+          hint: '工作紙特別提醒：−CHO 是「醛」不是醇！先把丙醛還原成丙-1-醇，再透過「脫水成丙烯 → 加 HCl 得 2-氯丙烷 → 水解得丙-2-醇」完成 1 號碳到 2 號碳的移位！',
+          steps: [
+            {
+              stepTitle: '第 1 步：先將丙醛還原為丙-1-醇',
+              needIntermediate: true,
+              correctIntermediate: 'propan_1_ol',
+              intermediateChoices: ['propan_1_ol', 'propene', 'propanoic_acid', 'chloropropane_2'],
+              reagentChoices: [
+                { id: 'r1', text: 'NaBH<sub>4</sub>', correct: true },
+                { id: 'r2', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r3', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '起始物是丙「醛」（−CHO）不是醇！醛不能直接脫水，必須先還原成醇！' },
+                { id: 'r4', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '這會把丙醛氧化成丙酸，方向錯了！' }
+              ],
+              successNote: '正確！先將丙醛還原為丙-1-醇。'
+            },
+            {
+              stepTitle: '第 2 步：將丙-1-醇脫水生成丙烯',
+              needIntermediate: true,
+              correctIntermediate: 'propene',
+              intermediateChoices: ['propene', 'chloropropane_1', 'propanone', 'propane'],
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: true },
+                { id: 'r2', text: 'HCl', correct: false, trap: '加 HCl 只會得 1-氯丙烷，無法把官能基移到 2 號碳！' },
+                { id: 'r3', text: '稀 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '醇脫水必須用「濃」H₂SO₄！' },
+                { id: 'r4', text: 'NaOH(aq)，加熱', correct: false, trap: 'NaOH(aq) 不能使醇脫水。' }
+              ],
+              successNote: '正確！脫水得到丙烯（CH₃CH=CH₂）。'
+            },
+            {
+              stepTitle: '第 3 步：馬氏加成轉化為 2-氯丙烷',
+              needIntermediate: true,
+              correctIntermediate: 'chloropropane_2',
+              intermediateChoices: ['chloropropane_2', 'chloropropane_1', 'dibromopropane_1_2', 'propane'],
+              reagentChoices: [
+                { id: 'r1', text: 'HCl', correct: true },
+                { id: 'r2', text: 'Cl<sub>2</sub>（有機溶劑）', correct: false, trap: '這會生成 1,2-二氯丙烷而非 2-氯丙烷！' },
+                { id: 'r3', text: 'NaOH(aq)，加熱', correct: false, trap: '烯烴不能直接與 NaOH 反應生成醇。' },
+                { id: 'r4', text: 'H<sub>2</sub>，Pt，加熱', correct: false, trap: '這會生成丙烷。' }
+              ],
+              successNote: '正確！獲得 2-氯丙烷，官能基成功移至 2 號碳！'
+            },
+            {
+              stepTitle: '第 4 步：將 2-氯丙烷水解為最終產物丙-2-醇',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'NaOH(aq)，加熱', correct: true },
+                { id: 'r2', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '濃硫酸不能水解鹵烷！' },
+                { id: 'r3', text: 'H<sub>2</sub>O，室溫', correct: false, trap: 'DSE 標準鹵烷水解試劑必須寫 NaOH(aq) 加熱！' },
+                { id: 'r4', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '氧化劑無法水解氯烷。' }
+              ],
+              successNote: '高難度 4 步合成完美通關！掌握了「醛 → 1°醇 → 烯 → 2-鹵烷 → 2°醇」全套套路！'
+            }
+          ]
+        },
+        {
+          num: 11,
+          title: '第 11 題：苯甲酸 ⟶ 苯甲酸苯甲酯',
+          typeBadge: '雙分子匯合（酸 + 醇 → 酯）',
+          start: 'benzoic_acid',
+          target: 'benzyl_benzoate',
+          hint: '工作紙核心題！苯甲酸苯甲酯由「苯甲酸 ＋ 苯甲醇」酯化而成。先將一半的苯甲酸強還原成苯甲醇，再與另一份原有的苯甲酸進行酯化！',
+          steps: [
+            {
+              stepTitle: '第 1 步：先將一半的苯甲酸還原為所需的醇中間體',
+              needIntermediate: true,
+              correctIntermediate: 'benzyl_alcohol',
+              intermediateChoices: ['benzyl_alcohol', 'benzaldehyde', 'benzyl_bromide', 'propanoic_acid'],
+              reagentChoices: [
+                { id: 'r1', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r2', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 無法還原苯甲酸（羧酸）！必須使用 1. LiAlH₄/乾醚, 2. H⁺(aq)！' },
+                { id: 'r3', text: '濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: false, trap: '目前只有苯甲酸，未有苯甲醇，不能直接酯化！' },
+                { id: 'r4', text: 'LiAlH<sub>4</sub>（漏寫乾醚及 H<sup>+</sup>）', correct: false, trap: 'DSE 必扣分陷阱：必須完整寫明「1. 乾醚，2. H⁺(aq)」！' }
+              ],
+              successNote: '正確！成功由一半的苯甲酸製備出苯甲醇（C₆H₅CH₂OH）。'
+            },
+            {
+              stepTitle: '第 2 步：將苯甲醇與「另一份原有苯甲酸」進行酯化',
+              coReactantNotice: '＋ 另一份起始物：苯甲酸 (C₆H₅COOH) 匯合酯化',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: true },
+                { id: 'r2', text: '稀 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: false, trap: '酯化必須用「濃」H₂SO₄ 催化及吸水，不能用稀硫酸！' },
+                { id: 'r3', text: 'NaOH(aq)，回流加熱', correct: false, trap: 'NaOH 會中和苯甲酸且水解酯，不能用於酯化！' },
+                { id: 'r4', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '這只會把苯甲醇氧化回苯甲酸。' }
+              ],
+              successNote: '完成第 11 題！雙分子匯合合成酯類是 HKDSE 極愛考的題型！'
+            }
+          ]
+        },
+        {
+          num: 12,
+          title: '第 12 題：3-羥基丁酸乙酯 ⟶ 3-氯丁酸',
+          typeBadge: '雙官能基轉換（醇基 + 酯基）',
+          start: 'ethyl_3_hydroxybutanoate',
+          target: 'chlorobutanoic_acid_3',
+          hint: '辨認兩種官能基：(1) 酯基變羧酸（水解）；(2) 醇基 −OH 變 −Cl（用 HCl 或 PCl₃ 取代）。先水解酯基得 3-羥基丁酸，再取代醇基最穩妥（若先加 HCl，下一步鹼水解時 Cl 又會被換回 OH！）。',
+          steps: [
+            {
+              stepTitle: '第 1 步：先將酯基水解為羧酸基（保留醇基）',
+              needIntermediate: true,
+              correctIntermediate: 'hydroxybutanoic_acid_3',
+              intermediateChoices: ['hydroxybutanoic_acid_3', 'propan_1_ol', 'propanoic_acid', 'chloropropane_2'],
+              reagentChoices: [
+                { id: 'r1', text: '1. NaOH(aq) 回流加熱，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r2', text: 'H<sup>+</sup>(aq) / 稀酸，回流加熱', correct: true },
+                { id: 'r3', text: 'NaOH(aq)，回流加熱（漏寫酸化）', correct: false, trap: '只用 NaOH(aq) 回流會停留在羧酸鈉鹽，必須加上「2. H⁺(aq)」才能得到羧酸！' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: false, trap: '濃硫酸用於酯化或醇脫水，酯水解需使用稀酸或鹼水溶液！' }
+              ],
+              successNote: '策略一流！先水解得到 3-羥基丁酸，避免後面把剛引入的 Cl 再次水解掉。'
+            },
+            {
+              stepTitle: '第 2 步：將 3 號碳的醇基（−OH）取代為氯原子（−Cl）',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'HCl', correct: true },
+                { id: 'r2', text: 'PCl<sub>3</sub>', correct: false, trap: '細心留意！分子內同時有羧酸（−COOH），PCl₃ 會連羧酸也變成酰氯（−COCl），因此選「HCl」選擇性取代醇基更佳！' },
+                { id: 'r3', text: 'Cl<sub>2</sub>，紫外光', correct: false, trap: '不能用 Cl₂/紫外光取代醇基。' },
+                { id: 'r4', text: 'NaCl(aq)，加熱', correct: false, trap: 'NaCl(aq) 無法取代醇的 −OH。' }
+              ],
+              successNote: '完成第 12 題！使用 HCl 選擇性將醇基變為 −Cl 而不破壞羧酸基，是非常高階的 DSE 思維！'
+            }
+          ]
+        },
+        {
+          num: 13,
+          title: '第 13 題：丙酰胺 ⟶ 丙酸甲酯',
+          typeBadge: '酰胺 → 酸 → 酯（2 步匯合）',
+          start: 'propanamide',
+          target: 'methyl_propanoate',
+          hint: '工作紙路線：酰胺不能直接變酯！先將丙酰胺水解成丙酸，再加入甲醇（CH₃OH）與濃 H₂SO₄ 回流酯化。',
+          steps: [
+            {
+              stepTitle: '第 1 步：將丙酰胺水解為丙酸',
+              needIntermediate: true,
+              correctIntermediate: 'propanoic_acid',
+              intermediateChoices: ['propanoic_acid', 'propan_1_ol', 'propanal', 'ethanoic_acid'],
+              reagentChoices: [
+                { id: 'r1', text: 'H<sup>+</sup>(aq)，加熱', correct: true },
+                { id: 'r2', text: '1. NaOH(aq) 加熱，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r3', text: 'NaOH(aq)，加熱（漏寫酸化）', correct: false, trap: '鹼水解後必須加「2. H⁺(aq)」酸化，否則只得丙酸鈉鹽！' },
+                { id: 'r4', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: '強還原酰胺不會生成丙酸（會變成胺），應採用水解反應！' }
+              ],
+              successNote: '正確！丙酰胺水解得到丙酸（CH₃CH₂COOH）。'
+            },
+            {
+              stepTitle: '第 2 步：將丙酸與「甲醇 (CH₃OH)」進行酯化',
+              coReactantNotice: '＋ 加入外加反應物：甲醇 (CH₃OH) 進行酯化',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: '濃 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: true },
+                { id: 'r2', text: '稀 H<sub>2</sub>SO<sub>4</sub>，回流加熱', correct: false, trap: '酯化必須使用「濃」H₂SO₄！' },
+                { id: 'r3', text: 'NaOH(aq)，回流加熱', correct: false, trap: 'NaOH 會中和丙酸，無法發生酯化。' },
+                { id: 'r4', text: '1. PCl<sub>3</sub>，2. NH<sub>3</sub>', correct: false, trap: '這會把丙酸變回丙酰胺！' }
+              ],
+              successNote: '完成第 13 題！丙酰胺 → 丙酸 → (+甲醇) 丙酸甲酯。'
+            }
+          ]
+        },
+        {
+          num: 14,
+          title: '第 14 題：推斷試劑 R（戊-3-酮 ⟶ 戊-3-醇 ⟶ 烯烴）',
+          typeBadge: '試劑推斷題（1 步）',
+          start: 'pentan_3_one',
+          target: 'pentan_3_ol',
+          hint: '工作紙第 14 題：X（戊-3-酮）加入試劑 R 後變成 Y（戊-3-醇，其後再經脫水劑成烯烴混合物）。酮 → 二級醇是還原反應，選出符合 DSE 標準的試劑 R！',
+          steps: [
+            {
+              stepTitle: '推斷試劑 R（將戊-3-酮轉化為戊-3-醇，再往後可脫水成烯烴混合物）',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'NaBH<sub>4</sub>', correct: true },
+                { id: 'r2', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r3', text: 'LiAlH<sub>4</sub>（漏寫乾醚及 H<sup>+</sup>(aq)）', correct: false, trap: '工作紙特別標記的失分點：寫 LiAlH₄ 一定要分兩步寫「1. LiAlH₄ / 乾醚，2. H⁺(aq)」！' },
+                { id: 'r4', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '這是氧化劑，酮變二級醇需要還原劑！' }
+              ],
+              successNote: '完全正確！R 可以是弱還原劑 NaBH₄，或強還原劑「1. LiAlH₄/乾醚，2. H⁺(aq)」。'
+            }
+          ]
+        },
+        {
+          num: 15,
+          title: '第 15 題（2012 HKDSE P1B Q12）：肉桂醛 ⟶ 3-苯基丙酸',
+          typeBadge: 'HKDSE 實戰（3 步選擇性反應）',
+          start: 'cinnamaldehyde',
+          target: 'phenylpropanoic_acid',
+          hint: '分子同時有「C=C 雙鍵」與「−CHO 醛基」！若一開始直接用酸化 KMnO₄ 氧化，連 C=C 雙鍵也會被氧化斷裂！策略：先用 NaBH₄ 選擇性還原醛基 → 用 H₂/Pt 還原 C=C 得 3-苯基丙-1-醇 → 最後酸化 KMnO₄ 回流氧化成 3-苯基丙酸！（備註：HKDSE 評分亦接受先以 H₂/Pt 同時還原雙鍵與醛基得 3-苯基丙-1-醇，再回流氧化的 2 步路線。）',
+          steps: [
+            {
+              stepTitle: '第 1 步：選擇性還原醛基（保留 C=C 雙鍵）',
+              needIntermediate: true,
+              correctIntermediate: 'cinnamyl_alcohol',
+              intermediateChoices: ['cinnamyl_alcohol', 'phenylpropanoic_acid', 'benzyl_alcohol', 'benzoic_acid'],
+              reagentChoices: [
+                { id: 'r1', text: 'NaBH<sub>4</sub>', correct: true },
+                { id: 'r2', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r3', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: 'HKDSE 最大陷阱！未消除 C=C 雙鍵前就加 KMnO₄ 回流加熱，會把 C=C 雙鍵氧化斷裂成苯甲酸！' },
+                { id: 'r4', text: '濃 H<sub>2</sub>SO<sub>4</sub>，加熱', correct: false, trap: '醛基不會與濃硫酸發生還原或脫水反應。' }
+              ],
+              successNote: '精準！NaBH₄（或 LiAlH₄/乾醚）只還原醛基而不影響 C=C，生成 3-苯基丙-2-烯-1-醇。'
+            },
+            {
+              stepTitle: '第 2 步：催化加氫消除 C=C 雙鍵（保護碳鏈免被後續氧化斷鍵）',
+              needIntermediate: true,
+              correctIntermediate: 'phenylpropan_1_ol',
+              intermediateChoices: ['phenylpropan_1_ol', 'benzyl_alcohol', 'benzaldehyde', 'benzyl_bromide'],
+              reagentChoices: [
+                { id: 'r1', text: 'H<sub>2</sub>，Pt（或 Ni），加熱', correct: true },
+                { id: 'r2', text: 'NaBH<sub>4</sub>', correct: false, trap: 'NaBH₄ 無法還原碳-碳雙鍵（C=C）！' },
+                { id: 'r3', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: false, trap: 'LiAlH₄ 亦無法還原非極性的 C=C 雙鍵！' },
+                { id: 'r4', text: 'Br<sub>2</sub>（有機溶劑）', correct: false, trap: '這會引入兩個溴原子，不符合目標產物結構。' }
+              ],
+              successNote: '漂亮！雙鍵已安全轉化為飽和碳鏈，得到 3-苯基丙-1-醇（亦可用 2 步法以 H₂/Pt 直接由肉桂醛還原得此產物）。'
+            },
+            {
+              stepTitle: '第 3 步：將 3-苯基丙-1-醇完全氧化為 3-苯基丙酸',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'KMnO<sub>4</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+                { id: 'r2', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: true },
+                { id: 'r3', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，蒸餾', correct: false, trap: '蒸餾只會停留在醛，無法完全氧化成羧酸！' },
+                { id: 'r4', text: '冷稀 KMnO<sub>4</sub> / OH<sup>−</sup>(aq)', correct: false, trap: '一級醇氧化為羧酸必須用酸化氧化劑回流加熱。' }
+              ],
+              successNote: '成功征服 2012 HKDSE 真題！這就是標準 3 分滿分合成路線！'
+            }
+          ]
+        },
+        {
+          num: 16,
+          title: '第 16 題：苯甲醛 ⟶ 苄基溴',
+          typeBadge: '醛 → 醇 → 鹵烷（2 步）',
+          start: 'benzaldehyde',
+          target: 'benzyl_bromide',
+          hint: '苯甲醛（−CHO）轉為苄基溴（−CH₂Br）：先將醛還原成苯甲醇（C₆H₅CH₂OH），再以 HBr 將 −OH 取代為 −Br！',
+          steps: [
+            {
+              stepTitle: '第 1 步：將苯甲醛還原為苯甲醇',
+              needIntermediate: true,
+              correctIntermediate: 'benzyl_alcohol',
+              intermediateChoices: ['benzyl_alcohol', 'benzoic_acid', 'benzyl_benzoate', 'phenylpropan_1_ol'],
+              reagentChoices: [
+                { id: 'r1', text: 'NaBH<sub>4</sub>', correct: true },
+                { id: 'r2', text: '1. LiAlH<sub>4</sub> / 乾醚，2. H<sup>+</sup>(aq)', correct: true },
+                { id: 'r3', text: 'HBr', correct: false, trap: '醛（−CHO）不能直接與 HBr 發生取代變成 −CH₂Br，必須先還原為醇！' },
+                { id: 'r4', text: 'K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> / H<sup>+</sup>(aq)，回流加熱', correct: false, trap: '這會把苯甲醛氧化成苯甲酸！' }
+              ],
+              successNote: '正確！苯甲醛還原生成苯甲醇（C₆H₅CH₂OH）。'
+            },
+            {
+              stepTitle: '第 2 步：將苯甲醇的 −OH 取代為 −Br',
+              needIntermediate: false,
+              reagentChoices: [
+                { id: 'r1', text: 'HBr', correct: true },
+                { id: 'r2', text: 'Br<sub>2</sub>（溶於有機溶劑中）', correct: false, trap: '分子內沒有烯烴 C=C 雙鍵，Br₂ 無法將 −OH 換成 −Br！' },
+                { id: 'r3', text: 'HCl', correct: false, trap: '目標產物是苄基「溴」（−Br），請選 HBr 而非 HCl！' },
+                { id: 'r4', text: 'NaOH(aq)，加熱', correct: false, trap: '方向相反，NaOH 用於把鹵烷水解回醇。' }
+              ],
+              successNote: '恭喜完成工作紙全部 16 題壓軸壓尾！你可以點擊右上角「成績總結卡」截圖交功課！'
+            }
+          ]
+        }
+      ];
+
+      // ============================================================
+      // 5. 全域狀態管理 (Single Source of Truth)
+      // ============================================================
+      const state = {
+        mode: 'practice',         // 'practice' | 'exam'
+        activeModule: 'a',        // 'a' (快刷卡) | 'b' (多步合成)
+
+        // 模組 A 狀態
+        fcCategory: 'all',
+        fcList: [...FLASHCARDS],
+        fcIndex: 0,
+        fcShuffledOptions: [],    // 當前快刷卡洗牌後的 4 個選項
+        fcAnsweredCorrect: false,
+        fcSelectedIdx: null,
+
+        // 模組 B 狀態（嚴格按 1–16 題順序）
+        routeIndex: 0,
+        routeCurrentStep: 0,
+        routeShowHint: false,
+        routeSelectedReagentId: null,
+        routeSelectedIntermediate: null,
+        routeStepShuffledReagents: [],
+        routeStepShuffledIntermediates: [],
+        routeCompleted: false,
+
+        // 計分與掌握紀錄（僅測驗模式計分與連擊）
+        examScore: 0,
+        examStreak: 0,
+        maxExamStreak: 0,
+        masteredFcIds: new Set(),
+        scoredFcIds: new Set(),
+        masteredRouteNums: new Set(),
+        scoredRouteStepKeys: new Set()
+      };
+
+      // 陣列洗牌輔助函式
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // 音效合成（純 Web Audio API）
+      function playSound(type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const now = ctx.currentTime;
+
+          if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          } else if (type === 'error') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.setValueAtTime(185, now + 0.1);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(460, now);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          }
+        } catch (e) {}
+      }
+
+      // 浮動通知 Toast
+      let toastTimer = null;
+      function showToast(msg, icon = '💡', variant = 'dark') {
+        const container = document.getElementById('toast-container');
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-icon').textContent = icon;
+        document.getElementById('toast-message').textContent = msg;
+
+        box.className = 'px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 ';
+        if (variant === 'warning') box.className += 'bg-amber-500 text-white border-amber-600';
+        else if (variant === 'danger') box.className += 'bg-rose-600 text-white border-rose-700';
+        else box.className += 'bg-slate-900 text-white border-slate-700';
+
+        container.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
+        container.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          container.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+          container.classList.remove('opacity-100', 'translate-y-0');
+        }, 3000);
+      }
+
+      // ============================================================
+      // 6. 化合物卡片 HTML 生成器（同時顯示 SVG 展開圖 + 結構簡式 + 中文名）
+      // ============================================================
+      function buildCompoundCardHtml(compoundKey, roleLabel = '', compact = false) {
+        const c = COMPOUNDS[compoundKey];
+        if (!c) return '';
+        return `
+          ${roleLabel ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 mb-1">${roleLabel}</span>` : ''}
+          <div class="w-full flex items-center justify-center ${compact ? 'my-0.5' : 'my-1'}">
+            ${c.svg}
+          </div>
+          <div class="chem font-extrabold ${compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'} text-slate-900 leading-tight mt-0.5">${c.formulaHtml}</div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1">
+            <span class="text-xs font-bold text-slate-600">${c.name}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">${c.group}</span>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // 7. 模組 A（Mindmap 單步快刷卡）邏輯與渲染
+      // ============================================================
+      function loadFlashcard(index) {
+        state.fcIndex = (index + state.fcList.length) % state.fcList.length;
+        const card = state.fcList[state.fcIndex];
+        state.fcShuffledOptions = shuffleArray(card.options);
+        state.fcAnsweredCorrect = false;
+        state.fcSelectedIdx = null;
+        document.getElementById('fc-feedback-banner').classList.add('hidden');
+        renderModuleA();
+      }
+
+      function renderModuleA() {
+        const card = state.fcList[state.fcIndex];
+        document.getElementById('flashcard-progress').textContent = `第 ${state.fcIndex + 1} / ${state.fcList.length} 題`;
+        document.getElementById('fc-category-badge').textContent = card.badge;
+        document.getElementById('fc-prompt-title').textContent = card.prompt || '請選出完成以下轉換所需的 DSE 標準試劑與反應條件：';
+
+        const solvedTag = document.getElementById('fc-solved-tag');
+        if (state.masteredFcIds.has(card.id)) solvedTag.classList.remove('hidden');
+        else solvedTag.classList.add('hidden');
+
+        // 渲染起始物與目標物大圖
+        document.getElementById('fc-start-card').innerHTML = buildCompoundCardHtml(card.start, '起始有機物');
+        document.getElementById('fc-target-card').innerHTML = buildCompoundCardHtml(card.target, '目標產物');
+
+        // 雙分子提示標籤（如酯化 + 甲醇）
+        const coTag = document.getElementById('fc-co-reactant-tag');
+        if (card.coReactant) {
+          coTag.textContent = card.coReactant;
+          coTag.classList.remove('hidden');
+        } else {
+          coTag.classList.add('hidden');
+        }
+
+        // 中央問號框狀態
+        const arrowBox = document.getElementById('fc-arrow-box');
+        if (state.fcAnsweredCorrect) {
+          const correctOpt = state.fcShuffledOptions.find((o) => o.correct);
+          arrowBox.className = 'chem px-3.5 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 font-extrabold text-xs sm:text-sm text-center min-w-[130px] max-w-[230px]';
+          arrowBox.innerHTML = correctOpt.text;
+        } else {
+          arrowBox.className = 'px-3.5 py-2 rounded-2xl bg-indigo-50 border-2 border-dashed border-indigo-300 text-indigo-700 font-extrabold text-xs sm:text-sm text-center min-w-[120px] max-w-[200px]';
+          arrowBox.textContent = '？ 選擇試劑與條件';
+        }
+
+        // 渲染 4 個選項按鈕
+        const grid = document.getElementById('fc-options-grid');
+        grid.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        state.fcShuffledOptions.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          let btnStyle = 'bg-white hover:bg-indigo-50/70 border-slate-200 hover:border-indigo-300 text-slate-800';
+          let badgeStyle = 'bg-slate-100 text-slate-600';
+
+          if (state.fcSelectedIdx === idx) {
+            if (opt.correct) {
+              btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-200';
+              badgeStyle = 'bg-emerald-600 text-white';
+            } else {
+              btnStyle = 'bg-rose-50 border-rose-400 text-rose-900 animate-shake';
+              badgeStyle = 'bg-rose-600 text-white';
+            }
+          } else if (state.fcAnsweredCorrect && opt.correct) {
+            btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900';
+            badgeStyle = 'bg-emerald-600 text-white';
+          }
+
+          btn.className = `p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all active:scale-[0.98] flex items-center gap-3 ${btnStyle}`;
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${badgeStyle}">${letters[idx]}</span>
+            <span class="chem text-xs sm:text-sm font-bold leading-snug">${opt.text}</span>
+          `;
+
+          btn.addEventListener('click', () => handleFlashcardOptionClick(idx));
+          grid.appendChild(btn);
+        });
+      }
+
+      function handleFlashcardOptionClick(idx) {
+        if (state.fcAnsweredCorrect) return;
+        const card = state.fcList[state.fcIndex];
+        const opt = state.fcShuffledOptions[idx];
+        state.fcSelectedIdx = idx;
+
+        const banner = document.getElementById('fc-feedback-banner');
+        const iconEl = document.getElementById('fc-feedback-icon');
+        const titleEl = document.getElementById('fc-feedback-title');
+        const detailEl = document.getElementById('fc-feedback-detail');
+
+        banner.classList.remove(
+          'hidden',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+          'bg-rose-50', 'border-rose-200', 'text-rose-900'
+        );
+
+        if (opt.correct) {
+          playSound('success');
+          state.fcAnsweredCorrect = true;
+          state.masteredFcIds.add(card.id);
+
+          let scoreNotice = '';
+          if (state.mode === 'exam') {
+            if (!state.scoredFcIds.has(card.id)) {
+              state.examStreak += 1;
+              if (state.examStreak > state.maxExamStreak) state.maxExamStreak = state.examStreak;
+              const earned = 100 + state.examStreak * 10;
+              state.examScore += earned;
+              state.scoredFcIds.add(card.id);
+              scoreNotice = `（獲得 +${earned} 分・連擊 🔥 ${state.examStreak}）`;
+            } else {
+              scoreNotice = '（本題已計分）';
+            }
+            renderHeader();
+          }
+
+          banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          iconEl.textContent = '🎉';
+          titleEl.textContent = `完全正確！${scoreNotice}`;
+          detailEl.textContent = card.explain;
+        } else {
+          playSound('error');
+          banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+          iconEl.textContent = '⚠️';
+
+          if (state.mode === 'exam') {
+            state.examStreak = 0;
+            renderHeader();
+            titleEl.textContent = '答錯了！連擊已歸零';
+            detailEl.textContent = '測驗模式已隱藏 DSE 陷阱解析，請重新審視起始物與目標物的官能基變化再選一次！';
+          } else {
+            titleEl.textContent = 'DSE 失分陷阱警示！';
+            detailEl.textContent = opt.trap || '此試劑或條件無法完成目標轉換，請再細心檢查一次！';
+          }
+        }
+
+        renderModuleA();
+      }
+
+      // ============================================================
+      // 8. 模組 B（工作紙第 1–16 題多步合成闖關）邏輯與渲染
+      // ============================================================
+      function loadRoute(index) {
+        state.routeIndex = (index + ROUTES.length) % ROUTES.length;
+        state.routeCurrentStep = 0;
+        state.routeShowHint = false;
+        state.routeCompleted = false;
+        prepareRouteStepOptions();
+        document.getElementById('route-feedback-banner').classList.add('hidden');
+        renderModuleB();
+      }
+
+      function prepareRouteStepOptions() {
+        const route = ROUTES[state.routeIndex];
+        state.routeSelectedReagentId = null;
+        state.routeSelectedIntermediate = null;
+        if (state.routeCurrentStep < route.steps.length) {
+          const step = route.steps[state.routeCurrentStep];
+          state.routeStepShuffledReagents = shuffleArray(step.reagentChoices);
+          state.routeStepShuffledIntermediates = step.needIntermediate ? shuffleArray(step.intermediateChoices) : [];
+        }
+      }
+
+      function renderRouteNumberStrip() {
+        const strip = document.getElementById('route-number-strip');
+        strip.innerHTML = '';
+
+        ROUTES.forEach((r, idx) => {
+          const isCurrent = idx === state.routeIndex;
+          const isMastered = state.masteredRouteNums.has(r.num);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-9 h-9 rounded-xl text-xs font-black shrink-0 transition-all flex items-center justify-center border ${
+            isCurrent
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm scale-105'
+              : isMastered
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }`;
+          btn.textContent = isMastered && !isCurrent ? `✓${r.num}` : `${r.num}`;
+          btn.title = r.title;
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            loadRoute(idx);
+          });
+          strip.appendChild(btn);
+        });
+
+        document.getElementById('route-completed-counter').textContent = `已完成 ${state.masteredRouteNums.size} / ${ROUTES.length} 題`;
+      }
+
+      function renderRouteTimeline(route) {
+        const timeline = document.getElementById('route-timeline');
+        timeline.innerHTML = '';
+
+        // 起點節點
+        const startPill = document.createElement('div');
+        startPill.className = 'chem px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-slate-800 shadow-2xs';
+        startPill.innerHTML = `<span class="text-slate-400 mr-1">起點</span>${COMPOUNDS[route.start].formulaHtml}`;
+        timeline.appendChild(startPill);
+
+        route.steps.forEach((step, sIdx) => {
+          const isDone = sIdx < state.routeCurrentStep || state.routeCompleted;
+          const isActive = sIdx === state.routeCurrentStep && !state.routeCompleted;
+
+          // 箭號與試劑膠囊
+          const arrowDiv = document.createElement('div');
+          arrowDiv.className = 'flex items-center gap-1';
+          const correctReagent = step.reagentChoices.find((r) => r.correct);
+
+          if (isDone) {
+            arrowDiv.innerHTML = `
+              <span class="chem text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                ${step.coReactantNotice ? '（匯合酯化）' : ''}${correctReagent.text}
+              </span>
+              <span class="text-emerald-500 font-black">→</span>
+            `;
+          } else if (isActive) {
+            arrowDiv.innerHTML = `
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 animate-pulse">
+                第 ${sIdx + 1} 步（進行中）
+              </span>
+              <span class="text-indigo-500 font-black">→</span>
+            `;
+          } else {
+            arrowDiv.innerHTML = `
+              <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-400">第 ${sIdx + 1} 步</span>
+              <span class="text-slate-300 font-black">→</span>
+            `;
+          }
+          timeline.appendChild(arrowDiv);
+
+          // 中間產物或最終產物節點
+          const node = document.createElement('div');
+          if (step.needIntermediate) {
+            if (isDone) {
+              node.className = 'chem px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-extrabold text-emerald-900';
+              node.innerHTML = COMPOUNDS[step.correctIntermediate].formulaHtml;
+            } else {
+              node.className = `px-3 py-1.5 rounded-xl border text-xs font-bold ${
+                isActive ? 'bg-white border-dashed border-indigo-400 text-indigo-600' : 'bg-slate-100 border-slate-200 text-slate-400'
+              }`;
+              node.textContent = `？ 中間產物 ${sIdx + 1}`;
+            }
+          } else {
+            node.className = `chem px-3 py-1.5 rounded-xl border text-xs font-extrabold ${
+              state.routeCompleted
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                : 'bg-indigo-50 text-indigo-800 border-indigo-200'
+            }`;
+            node.innerHTML = `<span class="${state.routeCompleted ? 'text-emerald-100' : 'text-indigo-400'} mr-1">目標</span>${COMPOUNDS[route.target].formulaHtml}`;
+          }
+          timeline.appendChild(node);
+        });
+      }
+
+      function renderActiveStepPanel(route) {
+        const panel = document.getElementById('route-active-step-panel');
+        panel.innerHTML = '';
+
+        // 若全部步驟已完成，顯示完整勝利回顧卡
+        if (state.routeCompleted) {
+          panel.className = 'bg-emerald-50/70 rounded-2xl border-2 border-emerald-300 p-5 text-center flex flex-col items-center gap-3 animate-popIn';
+          panel.innerHTML = `
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">🏆</div>
+            <h3 class="text-base sm:text-lg font-black text-emerald-900">恭喜完成「${route.title}」！</h3>
+            <p class="text-xs sm:text-sm text-emerald-800 max-w-xl leading-relaxed">${route.hint}</p>
+            <div class="flex items-center gap-2.5 mt-1">
+              <button id="btn-inline-replay" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs sm:text-sm font-bold">
+                ↺ 重新練習本題
+              </button>
+              ${state.routeIndex < ROUTES.length - 1 ? `
+                <button id="btn-inline-next" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
+                  挑戰第 ${route.num + 1} 題 ➔
+                </button>
+              ` : ''}
+            </div>
+          `;
+          panel.querySelector('#btn-inline-replay').addEventListener('click', () => loadRoute(state.routeIndex));
+          const nextBtn = panel.querySelector('#btn-inline-next');
+          if (nextBtn) nextBtn.addEventListener('click', () => loadRoute(state.routeIndex + 1));
+          return;
+        }
+
+        panel.className = 'bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 flex flex-col gap-4 shadow-xs';
+        const step = route.steps[state.routeCurrentStep];
+
+        // 找出目前這一步的起始化合物
+        const prevCompoundKey = state.routeCurrentStep === 0
+          ? route.start
+          : route.steps[state.routeCurrentStep - 1].correctIntermediate;
+        const prevCompound = COMPOUNDS[prevCompoundKey];
+
+        // 步驟標題與雙分子匯合提示橫幅（如第 11、13 題）
+        const headerHtml = document.createElement('div');
+        headerHtml.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-black text-indigo-900">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs mr-1.5">${state.routeCurrentStep + 1}</span>
+              ${step.stepTitle}
+            </h3>
+            <span class="chem text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+              目前起始物：${prevCompound.name} (${prevCompound.formulaHtml})
+            </span>
+          </div>
+          ${step.coReactantNotice ? `
+            <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-violet-50 border border-violet-200 text-violet-800 text-xs sm:text-sm font-extrabold flex items-center gap-2">
+              <span>🔗</span>
+              <span>${step.coReactantNotice}</span>
+            </div>
+          ` : ''}
+        `;
+        panel.appendChild(headerHtml);
+
+        // 選擇區 1：點選本步驟的「試劑與反應條件」
+        const reagentSection = document.createElement('div');
+        reagentSection.innerHTML = `<div class="text-xs font-extrabold text-slate-600 mb-2">1️⃣ 請點選此步驟所需的 DSE 試劑與反應條件：</div>`;
+        const reagentGrid = document.createElement('div');
+        reagentGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        state.routeStepShuffledReagents.forEach((opt) => {
+          const isSelected = state.routeSelectedReagentId === opt.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chem p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold transition-all active:scale-[0.98] flex items-center justify-between gap-2 ${
+            isSelected
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-slate-50 hover:bg-indigo-50/70 text-slate-800 border-slate-200 hover:border-indigo-300'
+          }`;
+          btn.innerHTML = `
+            <span>${opt.text}</span>
+            <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+              isSelected ? 'border-white bg-white text-indigo-600 text-[10px]' : 'border-slate-300'
+            }">${isSelected ? '✓' : ''}</span>
+          `;
+          btn.addEventListener('click', () => {
+            playSound('tap');
+            state.routeSelectedReagentId = opt.id;
+            renderActiveStepPanel(route);
+          });
+          reagentGrid.appendChild(btn);
+        });
+        reagentSection.appendChild(reagentGrid);
+        panel.appendChild(reagentSection);
+
+        // 選擇區 2（如非最後一步）：點選本步驟生成的「有機中間產物」
+        if (step.needIntermediate) {
+          const interSection = document.createElement('div');
+          interSection.innerHTML = `<div class="text-xs font-extrabold text-slate-600 mb-2">2️⃣ 請點選此步驟生成的有機中間產物（附官能基結構圖）：</div>`;
+          const interGrid = document.createElement('div');
+          interGrid.className = 'grid grid-cols-2 lg:grid-cols-4 gap-2.5';
+
+          state.routeStepShuffledIntermediates.forEach((compKey) => {
+            const isSelected = state.routeSelectedIntermediate === compKey;
+            const cardBtn = document.createElement('button');
+            cardBtn.type = 'button';
+            cardBtn.className = `p-2.5 rounded-2xl border-2 text-center transition-all active:scale-[0.98] flex flex-col items-center justify-between ${
+              isSelected
+                ? 'bg-indigo-50 border-indigo-600 ring-2 ring-indigo-200 shadow-xs'
+                : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-indigo-300'
+            }`;
+            cardBtn.innerHTML = buildCompoundCardHtml(compKey, '', true);
+            cardBtn.addEventListener('click', () => {
+              playSound('tap');
+              state.routeSelectedIntermediate = compKey;
+              renderActiveStepPanel(route);
+            });
+            interGrid.appendChild(cardBtn);
+          });
+          interSection.appendChild(interGrid);
+          panel.appendChild(interSection);
+        }
+
+        // 確認本步驟按鈕
+        const actionRow = document.createElement('div');
+        actionRow.className = 'flex justify-end pt-2 border-t border-slate-100';
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'button';
+        const isReady = state.routeSelectedReagentId !== null && (!step.needIntermediate || state.routeSelectedIntermediate !== null);
+        submitBtn.disabled = !isReady;
+        submitBtn.className = `px-6 py-2.5 rounded-xl text-sm font-extrabold transition-all flex items-center gap-2 ${
+          isReady
+            ? 'bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-md shadow-indigo-200'
+            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+        }`;
+        submitBtn.innerHTML = `<span>✓ 確認第 ${state.routeCurrentStep + 1} 步</span>`;
+        submitBtn.addEventListener('click', () => handleRouteStepSubmit(route, step));
+        actionRow.appendChild(submitBtn);
+        panel.appendChild(actionRow);
+      }
+
+      function handleRouteStepSubmit(route, step) {
+        const chosenReagent = step.reagentChoices.find((r) => r.id === state.routeSelectedReagentId);
+        const isReagentRight = chosenReagent && chosenReagent.correct;
+        const isInterRight = !step.needIntermediate || state.routeSelectedIntermediate === step.correctIntermediate;
+
+        const banner = document.getElementById('route-feedback-banner');
+        const iconEl = document.getElementById('route-feedback-icon');
+        const titleEl = document.getElementById('route-feedback-title');
+        const detailEl = document.getElementById('route-feedback-detail');
+
+        banner.classList.remove(
+          'hidden',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+          'bg-rose-50', 'border-rose-200', 'text-rose-900'
+        );
+
+        if (isReagentRight && isInterRight) {
+          playSound('success');
+          let scoreText = '';
+
+          if (state.mode === 'exam') {
+            const stepKey = `Q${route.num}-S${state.routeCurrentStep}`;
+            if (!state.scoredRouteStepKeys.has(stepKey)) {
+              state.examStreak += 1;
+              if (state.examStreak > state.maxExamStreak) state.maxExamStreak = state.examStreak;
+              const earned = 80 + state.examStreak * 10;
+              state.examScore += earned;
+              state.scoredRouteStepKeys.add(stepKey);
+              scoreText = `（+${earned} 分・連擊 🔥 ${state.examStreak}）`;
+            }
+            renderHeader();
+          }
+
+          banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          iconEl.textContent = '✅';
+          titleEl.textContent = `第 ${state.routeCurrentStep + 1} 步正確！${scoreText}`;
+          detailEl.textContent = step.successNote;
+
+          // 進入下一步或完成全題
+          if (state.routeCurrentStep + 1 < route.steps.length) {
+            state.routeCurrentStep += 1;
+            prepareRouteStepOptions();
+          } else {
+            state.routeCompleted = true;
+            state.masteredRouteNums.add(route.num);
+          }
+          renderModuleB();
+        } else {
+          playSound('error');
+          banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+          iconEl.textContent = '⚠️';
+
+          if (state.mode === 'exam') {
+            state.examStreak = 0;
+            renderHeader();
+            titleEl.textContent = '本步驟有誤！連擊已歸零';
+            detailEl.textContent = !isReagentRight && !isInterRight
+              ? '試劑條件與中間產物均未正確，請重新檢查官能基轉換！'
+              : !isReagentRight
+                ? '試劑或反應條件有誤（留意氧化還原劑選擇性及加熱／蒸餾條件），請重選！'
+                : '中間產物結構有誤，請重新點選正確的有機中間體！';
+          } else {
+            if (!isReagentRight) {
+              titleEl.textContent = '試劑或反應條件有誤（DSE 陷阱診斷）';
+              detailEl.textContent = chosenReagent.trap || '所選試劑無法完成這一步轉換，請對照 Mindmap 再試！';
+            } else {
+              const wrongComp = COMPOUNDS[state.routeSelectedIntermediate];
+              titleEl.textContent = '試劑對了，但中間產物選錯了！';
+              detailEl.textContent = `所選的「${wrongComp.name}」並不是這一步的對應產物，請細看分子的官能基與碳原子位置！`;
+            }
+          }
+        }
+      }
+
+      function renderModuleB() {
+        const route = ROUTES[state.routeIndex];
+        renderRouteNumberStrip();
+
+        document.getElementById('route-q-badge').textContent = `工作紙第 ${route.num} 題`;
+        document.getElementById('route-type-badge').textContent = route.typeBadge;
+        document.getElementById('route-title-text').textContent = route.title;
+        document.getElementById('route-steps-count-label').textContent = `共 ${route.steps.length} 步合成`;
+
+        const solvedBadge = document.getElementById('route-solved-badge');
+        if (state.masteredRouteNums.has(route.num)) solvedBadge.classList.remove('hidden');
+        else solvedBadge.classList.add('hidden');
+
+        // 提示按鈕僅在練習模式顯示
+        const hintBtn = document.getElementById('btn-route-hint');
+        const hintBox = document.getElementById('route-hint-box');
+        document.getElementById('route-hint-text').textContent = route.hint;
+        if (state.mode === 'practice') {
+          hintBtn.classList.remove('hidden');
+          if (state.routeShowHint) hintBox.classList.remove('hidden');
+          else hintBox.classList.add('hidden');
+        } else {
+          hintBtn.classList.add('hidden');
+          hintBox.classList.add('hidden');
+        }
+
+        document.getElementById('route-start-card').innerHTML = buildCompoundCardHtml(route.start, '起始有機物');
+        document.getElementById('route-target-card').innerHTML = buildCompoundCardHtml(route.target, '最終目標產物');
+
+        renderRouteTimeline(route);
+        renderActiveStepPanel(route);
+      }
+
+      // ============================================================
+      // 9. 頂部列、模式切換（防作弊）與分頁控制
+      // ============================================================
+      function renderHeader() {
+        const btnP = document.getElementById('btn-mode-practice');
+        const btnE = document.getElementById('btn-mode-exam');
+        const pPill = document.getElementById('practice-pill');
+        const ePill = document.getElementById('exam-pill');
+        const mapBtn = document.getElementById('btn-open-mindmap');
+
+        if (state.mode === 'practice') {
+          btnP.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+          btnE.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          pPill.classList.remove('hidden');
+          pPill.classList.add('md:flex');
+          ePill.classList.add('hidden');
+          ePill.classList.remove('flex');
+          mapBtn.classList.remove('hidden');
+        } else {
+          btnE.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-white shadow-sm';
+          btnP.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          pPill.classList.add('hidden');
+          pPill.classList.remove('md:flex');
+          ePill.classList.remove('hidden');
+          ePill.classList.add('flex');
+          mapBtn.classList.add('hidden');
+        }
+
+        document.getElementById('display-score').textContent = state.examScore;
+        document.getElementById('display-streak').textContent = state.examStreak;
+      }
+
+      function renderModuleTabs() {
+        const tabA = document.getElementById('tab-module-a');
+        const tabB = document.getElementById('tab-module-b');
+        const viewA = document.getElementById('view-module-a');
+        const viewB = document.getElementById('view-module-b');
+
+        if (state.activeModule === 'a') {
+          tabA.className = 'py-2.5 sm:py-3 px-3 rounded-xl text-xs sm:text-sm md:text-base font-extrabold transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm';
+          tabB.className = 'py-2.5 sm:py-3 px-3 rounded-xl text-xs sm:text-sm md:text-base font-extrabold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+          viewA.classList.remove('hidden');
+          viewA.classList.add('flex');
+          viewB.classList.add('hidden');
+          viewB.classList.remove('flex');
+        } else {
+          tabB.className = 'py-2.5 sm:py-3 px-3 rounded-xl text-xs sm:text-sm md:text-base font-extrabold transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm';
+          tabA.className = 'py-2.5 sm:py-3 px-3 rounded-xl text-xs sm:text-sm md:text-base font-extrabold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+          viewB.classList.remove('hidden');
+          viewB.classList.add('flex');
+          viewA.classList.add('hidden');
+          viewA.classList.remove('flex');
+        }
+      }
+
+      function switchMode(newMode) {
+        if (state.mode === newMode) return;
+        state.mode = newMode;
+
+        // 強制關閉 Mindmap 並重置當前題目作答狀態，防止偷看作弊
+        document.getElementById('mindmap-modal').classList.add('hidden');
+        loadFlashcard(state.fcIndex);
+        loadRoute(state.routeIndex);
+        renderHeader();
+
+        if (newMode === 'exam') {
+          showToast('已進入測驗模式！Mindmap 圖譜與提示已隱藏，當前題目已重置。', '📝', 'warning');
+        } else {
+          showToast('已切換至練習模式（可隨時查看圖譜與 DSE 解析，不計分）。', '🔬', 'dark');
+        }
+      }
+
+      // ============================================================
+      // 10. 成績總結卡與剪貼簿
+      // ============================================================
+      function openReportModal() {
+        const now = new Date();
+        const timeStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        document.getElementById('report-timestamp').textContent = `紀錄時間：${timeStr}`;
+        document.getElementById('report-exam-score').textContent = state.examScore;
+        document.getElementById('report-max-streak').textContent = state.maxExamStreak;
+        document.getElementById('report-fc-mastered').textContent = `${state.masteredFcIds.size} / ${FLASHCARDS.length}`;
+        document.getElementById('report-routes-mastered').textContent = `${state.masteredRouteNums.size} / ${ROUTES.length}`;
+
+        let rankTitle = '有機合成見習生';
+        let rankEmoji = '🧪';
+        if (state.examScore >= 2000 || (state.masteredFcIds.size >= 15 && state.masteredRouteNums.size >= 12)) {
+          rankTitle = 'HKDSE 5** 有機合成宗師';
+          rankEmoji = '🏆';
+        } else if (state.examScore >= 1000 || state.masteredRouteNums.size >= 6) {
+          rankTitle = '碳化合物轉換高手';
+          rankEmoji = '🌟';
+        } else if (state.masteredFcIds.size >= 3 || state.masteredRouteNums.size >= 2) {
+          rankTitle = '穩步進階實驗員';
+          rankEmoji = '⚗️';
+        }
+
+        document.getElementById('report-rank-title').textContent = rankTitle;
+        document.getElementById('report-rank-emoji').textContent = rankEmoji;
+        document.getElementById('report-modal').classList.remove('hidden');
+      }
+
+      function copyReportSummary() {
+        const studentName = document.getElementById('student-name-input').value.trim() || '未填寫班別姓名';
+        const rank = document.getElementById('report-rank-title').textContent;
+        const summary = [
+          '【中五化學第 32 節｜碳化合物的轉換與合成成績單】',
+          `學生資料：${studentName}`,
+          `綜合評級：${rank}`,
+          `測驗模式總分：${state.examScore} 分`,
+          `最高連擊 (Streak)：${state.maxExamStreak}`,
+          `Mindmap 單步快刷掌握：${state.masteredFcIds.size} / ${FLASHCARDS.length} 條路線`,
+          `工作紙多步合成完成：${state.masteredRouteNums.size} / ${ROUTES.length} 題`
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = summary;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製文字成績紀錄，可直接貼上至 Google Classroom！', '📋', 'dark');
+        } catch (err) {
+          showToast('請直接螢幕截圖此卡片上傳交功課。', '📸', 'warning');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ============================================================
+      // 11. 事件綁定與初始化入口
+      // ============================================================
+      function bindEvents() {
+        // 模式切換
+        document.getElementById('btn-mode-practice').addEventListener('click', () => switchMode('practice'));
+        document.getElementById('btn-mode-exam').addEventListener('click', () => switchMode('exam'));
+
+        // 模組 A / B 分頁切換
+        document.getElementById('tab-module-a').addEventListener('click', () => {
+          state.activeModule = 'a';
+          renderModuleTabs();
+        });
+        document.getElementById('tab-module-b').addEventListener('click', () => {
+          state.activeModule = 'b';
+          renderModuleTabs();
+        });
+
+        // 模組 A 類別過濾
+        document.querySelectorAll('.cat-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.cat;
+            state.fcCategory = cat;
+            document.querySelectorAll('.cat-filter-btn').forEach((b) => {
+              b.className = b === btn
+                ? 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-900 text-white whitespace-nowrap'
+                : 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap';
+            });
+            state.fcList = cat === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter((f) => f.cat === cat);
+            loadFlashcard(0);
+          });
+        });
+
+        // 模組 A 洗牌與上下題
+        document.getElementById('btn-shuffle-flashcards').addEventListener('click', () => {
+          state.fcList = shuffleArray(state.fcList);
+          loadFlashcard(0);
+          showToast('已重新隨機排列單步快刷題目！', '🔀', 'dark');
+        });
+        document.getElementById('btn-fc-prev').addEventListener('click', () => {
+          playSound('tap');
+          loadFlashcard(state.fcIndex - 1);
+        });
+        document.getElementById('btn-fc-next').addEventListener('click', () => {
+          playSound('tap');
+          loadFlashcard(state.fcIndex + 1);
+        });
+
+        // 模組 B 控制鈕
+        document.getElementById('btn-route-hint').addEventListener('click', () => {
+          state.routeShowHint = !state.routeShowHint;
+          renderModuleB();
+        });
+        document.getElementById('btn-route-reset').addEventListener('click', () => {
+          playSound('tap');
+          loadRoute(state.routeIndex);
+          showToast('已重置本題作答進度。', '↺', 'dark');
+        });
+        document.getElementById('btn-route-prev').addEventListener('click', () => {
+          playSound('tap');
+          loadRoute(state.routeIndex - 1);
+        });
+        document.getElementById('btn-route-next').addEventListener('click', () => {
+          playSound('tap');
+          loadRoute(state.routeIndex + 1);
+        });
+
+        // Mindmap Modal
+        document.getElementById('btn-open-mindmap').addEventListener('click', () => {
+          if (state.mode !== 'practice') return;
+          document.getElementById('mindmap-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-mindmap').addEventListener('click', () => {
+          document.getElementById('mindmap-modal').classList.add('hidden');
+        });
+        document.getElementById('mindmap-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'mindmap-modal') document.getElementById('mindmap-modal').classList.add('hidden');
+        });
+
+        // Report Modal
+        document.getElementById('btn-open-report').addEventListener('click', openReportModal);
+        document.getElementById('btn-close-report').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
+        document.getElementById('btn-modal-done').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
+        document.getElementById('btn-copy-report').addEventListener('click', copyReportSummary);
+        document.getElementById('report-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'report-modal') document.getElementById('report-modal').classList.add('hidden');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          bindEvents();
+          renderHeader();
+          renderModuleTabs();
+          loadFlashcard(0);
+          loadRoute(0);
+        } catch (err) {
+          console.error('初始化中五有機合成 App 失敗：', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
