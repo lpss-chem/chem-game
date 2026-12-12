@@ -1,1 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPHYC 化學互動遊戲平台</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #f0f7ff 0%, #e6f4f1 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      padding: 40px 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      text-align: left;
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: #0284c7;
+      box-shadow: 0 10px 20px rgba(2, 132, 199, 0.12);
+      background: #ffffff;
+    }
+
+    .icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .game-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .game-desc {
+      font-size: 0.92rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .play-btn {
+      display: inline-block;
+      align-self: flex-start;
+      background-color: #0284c7;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      transition: background-color 0.2s ease;
+    }
+
+    .game-card:hover .play-btn {
+      background-color: #0369a1;
+    }
+
+    footer {
+      margin-top: 32px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">LPHYC CHEMISTRY</span>
+    <h1>化學互動遊戲總目錄</h1>
+    <p class="subtitle">請選擇以下課題遊戲，點擊即可開始練習</p>
+
+    <div class="game-grid">
+      <!-- 遊戲 1：有機合成 -->
+      <a href="organic-synthesis.html" class="game-card">
+        <div>
+          <div class="icon">🧪</div>
+          <div class="game-title">有機合成路線</div>
+          <p class="game-desc">練習多步有機合成策略與反應條件配對。</p>
+        </div>
+        <span class="play-btn">開始遊戲 →</span>
+      </a>
+
+      <!-- 遊戲 2：碳化合物轉換 -->
+      <a href="carbon-conversion.html" class="game-card">
+        <div>
+          <div class="icon">⚗️</div>
+          <div class="game-title">碳化合物的轉換</div>
+          <p class="game-desc">掌握不同官能基之間的相互轉換與試劑。</p>
+        </div>
+        <span class="play-btn">開始遊戲 →</span>
+      </a>
+
+      <!-- 
+      日後想新增第三個遊戲時，只要將下面這段複製貼到這裡，去掉註解符號，並修改檔名與標題即可：
+      <a href="新遊戲檔名.html" class="game-card">
+        <div>
+          <div class="icon">🔬</div>
+          <div class="game-title">新遊戲標題</div>
+          <p class="game-desc">這裡填寫簡短遊戲說明。</p>
+        </div>
+        <span class="play-btn">開始遊戲 →</span>
+      </a>
+      -->
+    </div>
+
+    <footer>© LPHYC Chemistry Interactive Learning</footer>
+  </main>
+</body>
+</html>
