@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>中三化學實驗室｜化學方程式平衡互動練習</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%': { transform: 'translateX(-6px)' },
+              '40%': { transform: 'translateX(6px)' },
+              '60%': { transform: 'translateX(-4px)' },
+              '80%': { transform: 'translateX(4px)' },
+            },
+            popIn: {
+              '0%': { transform: 'scale(0.85)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.4s ease-in-out',
+            popIn: 'popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 自訂平順過渡與觸控體驗優化 */
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 化學式下標樣式與可點擊提示 */
+    .chem-formula sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.25em;
+      padding: 1px 2px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chem-formula sub:hover {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* 天平橫樑平滑旋轉 */
+    .scale-beam {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+
+    /* 隱藏數字輸入框預設上下箭頭 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 頂部導航列：標題、雙模式切換、計分板與成績卡按鈕 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- 品牌與課程標題 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- 天平 SVG 圖示 -->
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4h14M5 7l7-2 7 2M5 7l-2 6h4L5 7zm14 0l-2 6h4l-2-6z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">中三化學</span>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">化學方程式平衡</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">質量守恆定律・原子種類與數目守恆</p>
+        </div>
+      </div>
+
+      <!-- 中央：練習模式 vs 測驗模式 切換開關 -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <button id="btn-mode-practice" type="button"
+          class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+          <span>🔬 練習模式</span>
+        </button>
+        <button id="btn-mode-exam" type="button"
+          class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>📝 測驗模式</span>
+        </button>
+      </div>
+
+      <!-- 右側：狀態/計分區與成績卡按鈕 -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <!-- 練習模式狀態膠囊 -->
+        <div id="practice-status-pill" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>自由探索（不計分）</span>
+        </div>
+
+        <!-- 測驗模式計分與連擊膠囊（預設隱藏） -->
+        <div id="exam-score-pill" class="hidden items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl">
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-amber-700 leading-none">總分</div>
+            <div id="display-score" class="text-sm sm:text-base font-black text-amber-900 leading-tight">0</div>
+          </div>
+          <div class="h-6 w-px bg-amber-200"></div>
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-orange-700 leading-none">連擊</div>
+            <div class="text-sm sm:text-base font-black text-orange-600 leading-tight flex items-center justify-center gap-0.5">
+              <span>🔥</span><span id="display-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 成績總結卡按鈕 -->
+        <button id="btn-open-report" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1.5">
+          <span>📊</span>
+          <span class="hidden md:inline">成績總結卡</span>
+          <span class="md:hidden">成績</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域浮動提示訊息（Toast Banner，取代 alert） -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+    <div id="toast-box" class="px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold flex items-center gap-2.5 bg-slate-900 text-white border-slate-700">
+      <span id="toast-icon" class="text-base shrink-0">💡</span>
+      <span id="toast-message" class="leading-snug">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+
+    <!-- 難度選擇列與題目進度 -->
+    <section class="flex flex-wrap items-center justify-between gap-2.5 bg-white p-2.5 sm:p-3 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0 w-full sm:w-auto">
+        <button type="button" data-level="1" class="level-tab flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm whitespace-nowrap">
+          第一階：基礎入門
+        </button>
+        <button type="button" data-level="2" class="level-tab flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+          第二階：括號與置換
+        </button>
+        <button type="button" data-level="3" class="level-tab flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+          第三階：燃燒與挑戰
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto px-1">
+        <span id="question-title-badge" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+          題目 1 / 6
+        </span>
+        <span id="question-reaction-type" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">
+          合成反應
+        </span>
+      </div>
+    </section>
+
+    <!-- 核心互動區 1：化學方程式系數調整列 -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-3.5 sm:p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          <h2 class="text-xs sm:text-sm font-extrabold text-slate-700 uppercase tracking-wider">調整化學式前方的系數（初始預設為 1）</h2>
+        </div>
+        <button id="btn-reset-current" type="button" class="text-xs font-bold text-slate-500 hover:text-indigo-600 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition-colors">
+          ↺ 重置本題系數
+        </button>
+      </div>
+
+      <!-- 方程式左右並排容器（維持左反應物 -> 右生成物） -->
+      <div id="equation-workspace" class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-4 bg-slate-50/80 rounded-2xl p-2.5 sm:p-5 border border-slate-200/80">
+        <!-- 左側：反應物列表 -->
+        <div id="reactants-equation-list" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <!-- 由 JS 動態生成 -->
+        </div>
+
+        <!-- 中央反應箭號 -->
+        <div class="flex flex-col items-center justify-center px-1 sm:px-2">
+          <span class="text-[10px] font-bold text-slate-400 mb-0.5 hidden sm:block">生成</span>
+          <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-indigo-600 font-black text-lg sm:text-2xl">
+            →
+          </div>
+        </div>
+
+        <!-- 右側：生成物列表 -->
+        <div id="products-equation-list" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <!-- 由 JS 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 診斷回饋與提示顯示區 -->
+      <div id="feedback-banner" class="hidden mt-3.5 p-3.5 rounded-2xl border text-xs sm:text-sm font-bold flex items-start gap-2.5 animate-popIn">
+        <span id="feedback-icon" class="text-lg shrink-0 mt-0.5">✅</span>
+        <div class="flex-1">
+          <p id="feedback-title" class="font-extrabold"></p>
+          <p id="feedback-detail" class="font-medium mt-0.5 opacity-90"></p>
+        </div>
+      </div>
+
+      <!-- 策略解題提示展開區 -->
+      <div id="hint-banner" class="hidden mt-3 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs sm:text-sm flex items-start gap-2.5 animate-popIn">
+        <span class="text-base shrink-0">🧭</span>
+        <div>
+          <span class="font-extrabold text-sky-800">解題策略提示：</span>
+          <span id="hint-text" class="font-medium"></span>
+        </div>
+      </div>
+
+      <!-- 主要操作按鈕列 -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+        <button id="btn-toggle-hint" type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+          <span>💡 解題提示</span>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+          <button id="btn-check-answer" type="button"
+            class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm sm:text-base font-extrabold shadow-md shadow-indigo-200 transition-all flex items-center gap-2">
+            <span>✓ 檢查答案</span>
+          </button>
+
+          <button id="btn-next-question" type="button"
+            class="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm sm:text-base font-extrabold shadow-md shadow-emerald-200 transition-all flex items-center gap-1.5">
+            <span>下一題</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 測驗模式專用遮罩提示卡（測驗模式時顯示，練習模式時隱藏） -->
+    <section id="exam-blind-notice" class="hidden bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 text-center border border-slate-700 shadow-md">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto mb-3 text-2xl">
+        🧠
+      </div>
+      <h3 class="text-base sm:text-lg font-extrabold text-white">測驗模式進行中：視覺輔助已隱藏</h3>
+      <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto mt-1.5 leading-relaxed">
+        現在請不依賴粒子圖與天平，直接點算方程式左右兩邊各元素的原子總數（系數 × 下標）。答對每題可得 <span class="text-amber-300 font-bold">100 分</span> 及連擊加成！
+      </p>
+    </section>
+
+    <!-- 練習模式專屬視覺化區：包含「元素原子天平」與「無球棍化學式單位粒子卡」 -->
+    <div id="practice-visuals-wrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      
+      <!-- 模組 C：元素原子對比天平（佔 5 欄） -->
+      <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⚖️</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800">元素原子對比天平</h3>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">反應物 vs 生成物</span>
+        </div>
+
+        <p class="text-xs text-slate-500 mb-3">當所有元素的左右原子數目相等並亮起綠燈，即代表方程式已平衡。</p>
+
+        <!-- 動態元素天平列表 -->
+        <div id="scales-container" class="flex-1 flex flex-col justify-center gap-3">
+          <!-- 由 JS 動態生成 -->
+        </div>
+      </section>
+
+      <!-- 模組 B：無球棍「化學式單位粒子卡」（佔 7 欄，維持左右並排） -->
+      <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⚛️</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800">化學式單位粒子卡</h3>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 border border-dashed border-slate-400 rounded inline-block"></span> 1 個化學式單位</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 border border-solid border-indigo-400 bg-indigo-50 rounded inline-block"></span> 括號原子團</span>
+          </div>
+        </div>
+
+        <!-- 粒子視覺左右並排區（手機直向亦維持左右並排，自動縮小圓徽章） -->
+        <div class="flex-1 grid grid-cols-[1fr_auto_1fr] items-stretch gap-1.5 sm:gap-3 bg-slate-50 rounded-2xl p-2 sm:p-3.5 border border-slate-200/80 min-h-[210px]">
+          
+          <!-- 左側：反應物粒子卡區 -->
+          <div class="flex flex-col">
+            <div class="text-[11px] font-extrabold text-slate-500 text-center pb-1.5 mb-2 border-b border-slate-200">
+              反應物 (左邊)
+            </div>
+            <div id="reactants-particles-container" class="flex-1 flex flex-col gap-2.5 justify-center">
+              <!-- 由 JS 動態生成 -->
+            </div>
+          </div>
+
+          <!-- 中央分隔線與箭號 -->
+          <div class="flex flex-col items-center justify-center px-0.5">
+            <div class="w-px flex-1 bg-slate-200"></div>
+            <span class="my-1.5 text-slate-400 font-black text-sm sm:text-lg">→</span>
+            <div class="w-px flex-1 bg-slate-200"></div>
+          </div>
+
+          <!-- 右側：生成物粒子卡區 -->
+          <div class="flex flex-col">
+            <div class="text-[11px] font-extrabold text-slate-500 text-center pb-1.5 mb-2 border-b border-slate-200">
+              生成物 (右邊)
+            </div>
+            <div id="products-particles-container" class="flex-1 flex flex-col gap-2.5 justify-center">
+              <!-- 由 JS 動態生成 -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 頁尾元素色卡圖例 -->
+  <footer class="max-w-6xl w-full mx-auto px-3 sm:px-6 pb-6 pt-1">
+    <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span class="font-bold text-slate-700">本題元素圖例：</span>
+      <div id="element-legend-list" class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- 由 JS 動態生成當前題目出現的元素色卡 -->
+      </div>
+    </div>
+  </footer>
+
+  <!-- 模組 E：截圖交功課「成績總結卡」Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-popIn">
+      
+      <!-- 卡片頂部橫幅 -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-5 text-white relative">
+        <button id="btn-close-report" type="button" aria-label="關閉成績卡"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition-colors">
+          ✕
+        </button>
+        <div class="flex items-center gap-2 text-indigo-100 text-xs font-bold mb-1">
+          <span>HK S3 CHEMISTRY</span>
+          <span>•</span>
+          <span>學習表現紀錄卡</span>
+        </div>
+        <h3 class="text-xl font-black tracking-tight">化學方程式平衡成績單</h3>
+        <p id="report-timestamp" class="text-xs text-indigo-100 mt-1 opacity-90"></p>
+      </div>
+
+      <!-- 卡片內容區（適合學生直接截圖上傳 Google Classroom） -->
+      <div class="p-5 flex flex-col gap-4">
+        
+        <!-- 學生班別姓名輸入欄（方便截圖前填寫） -->
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <label for="student-name-input" class="block text-[11px] font-bold text-slate-500 mb-1">
+            班別及姓名（可填寫後截圖交功課）：
+          </label>
+          <input id="student-name-input" type="text" placeholder="例如：3A 陳大文 (12)"
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- 評價徽章 -->
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <div>
+            <div class="text-[11px] font-bold text-amber-700">系統綜合評級</div>
+            <div id="report-rank-title" class="text-lg font-black text-amber-900">化學平衡初學者</div>
+          </div>
+          <div id="report-rank-emoji" class="text-3xl">🧪</div>
+        </div>
+
+        <!-- 核心數據四宮格 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">測驗模式總分</div>
+            <div id="report-exam-score" class="text-2xl font-black text-indigo-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">最高連擊 (Streak)</div>
+            <div class="text-2xl font-black text-orange-600 mt-0.5 flex items-center justify-center gap-1">
+              <span>🔥</span><span id="report-max-streak">0</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">測驗答對題數</div>
+            <div id="report-exam-solved" class="text-xl font-black text-slate-800 mt-0.5">0 題</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">練習探索完成</div>
+            <div id="report-practice-solved" class="text-xl font-black text-emerald-600 mt-0.5">0 題</div>
+          </div>
+        </div>
+
+        <!-- 操作按鈕：複製文字成績 & 關閉 -->
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="btn-copy-report" type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5">
+            <span>📋 複製文字紀錄</span>
+          </button>
+          <button id="btn-modal-done" type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition-all">
+            返回繼續練習
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 中三化學方程式平衡互動網頁 App (Vanilla JS + Tailwind CSS)
+     * 遵循規格 v3.0：
+     * 1. 全繁體中文（CMI）教學介面
+     * 2. 所有物質初始系數為 1，題庫嚴格排除「全 1 已平衡題」
+     * 3. 無球棍化學式單位粒子卡，括號原子團（如 OH、SO4、NO3）以獨立實線小框框呈現
+     * 4. 練習模式顯示天平與粒子卡（不計分）；測驗模式隱藏視覺輔助並啟用計分與連擊
+     * 5. 切換模式自動重置當前題目系數為 1，防止作弊
+     */
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 元素資料庫（CPK 配色與香港中三繁體中文名稱）
+      // ==========================================
+      const ELEMENTS = {
+        H:  { symbol: 'H',  name: '氫', bg: 'bg-white',       text: 'text-slate-900', border: 'border-slate-400' },
+        O:  { symbol: 'O',  name: '氧', bg: 'bg-red-500',     text: 'text-white',     border: 'border-red-600' },
+        N:  { symbol: 'N',  name: '氮', bg: 'bg-blue-600',    text: 'text-white',     border: 'border-blue-700' },
+        C:  { symbol: 'C',  name: '碳', bg: 'bg-slate-700',   text: 'text-white',     border: 'border-slate-800' },
+        Mg: { symbol: 'Mg', name: '鎂', bg: 'bg-purple-600',  text: 'text-white',     border: 'border-purple-700' },
+        Cl: { symbol: 'Cl', name: '氯', bg: 'bg-emerald-500', text: 'text-white',     border: 'border-emerald-600' },
+        K:  { symbol: 'K',  name: '鉀', bg: 'bg-violet-500',  text: 'text-white',     border: 'border-violet-600' },
+        Na: { symbol: 'Na', name: '鈉', bg: 'bg-indigo-500',  text: 'text-white',     border: 'border-indigo-600' },
+        Zn: { symbol: 'Zn', name: '鋅', bg: 'bg-cyan-600',    text: 'text-white',     border: 'border-cyan-700' },
+        Ca: { symbol: 'Ca', name: '鈣', bg: 'bg-teal-600',    text: 'text-white',     border: 'border-teal-700' },
+        Al: { symbol: 'Al', name: '鋁', bg: 'bg-sky-600',     text: 'text-white',     border: 'border-sky-700' },
+        S:  { symbol: 'S',  name: '硫', bg: 'bg-amber-400',   text: 'text-slate-900', border: 'border-amber-500' },
+        Fe: { symbol: 'Fe', name: '鐵', bg: 'bg-orange-600',  text: 'text-white',     border: 'border-orange-700' }
+      };
+
+      // ==========================================
+      // 2. 三階 CMI 題庫（結構化定義，支援括號原子團渲染）
+      // ==========================================
+      const RAW_QUESTION_BANK = {
+        // 第一階：基礎入門（合成與分解反應）
+        1: [
+          {
+            id: 'L1-1',
+            type: '合成反應（燃燒）',
+            hint: '左邊有 2 個氧原子（O₂），但右邊 1 個水分子（H₂O）只有 1 個氧原子。試試先把 H₂O 的系數調成 2！',
+            reactants: [
+              { displayHtml: 'H<sub>2</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L1-2',
+            type: '金屬燃燒（合成）',
+            hint: '鎂帶在空氣中燃燒生成氧化鎂。右邊的 O 只有 1 個，先把 MgO 的系數增加到 2，再調整左邊的 Mg。',
+            reactants: [
+              { displayHtml: 'Mg', parts: [{ type: 'atom', el: 'Mg', count: 1 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'MgO', parts: [{ type: 'atom', el: 'Mg', count: 1 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L1-3',
+            type: '哈柏法合成氨',
+            hint: '左邊氮氣（N₂）有 2 個氮原子，先把右邊氨氣（NH₃）調成 2 份，再點算右邊共有多少個氫原子！',
+            reactants: [
+              { displayHtml: 'N<sub>2</sub>', parts: [{ type: 'atom', el: 'N', count: 2 }] },
+              { displayHtml: 'H<sub>2</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'NH<sub>3</sub>', parts: [{ type: 'atom', el: 'N', count: 1 }, { type: 'atom', el: 'H', count: 3 }] }
+            ]
+          },
+          {
+            id: 'L1-4',
+            type: '分解反應（製氧）',
+            hint: '雙氧水（H₂O₂）分解為水與氧氣。留意右邊 O₂ 有 2 個氧原子，H₂O 有 1 個氧原子（奇數），先把 H₂O 調成偶數 2 試試！',
+            reactants: [
+              { displayHtml: 'H<sub>2</sub>O<sub>2</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ]
+          },
+          {
+            id: 'L1-5',
+            type: '金屬與非金屬合成',
+            hint: '氯氣（Cl₂）含有 2 個氯原子，先把右邊氯化鈉（NaCl）調成 2 份，再平衡左邊的鈉（Na）。',
+            reactants: [
+              { displayHtml: 'Na', parts: [{ type: 'atom', el: 'Na', count: 1 }] },
+              { displayHtml: 'Cl<sub>2</sub>', parts: [{ type: 'atom', el: 'Cl', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'NaCl', parts: [{ type: 'atom', el: 'Na', count: 1 }, { type: 'atom', el: 'Cl', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L1-6',
+            type: '加熱分解反應',
+            hint: '左邊氧原子有 3 個，右邊氧氣（O₂）有 2 個。3 和 2 的最小公倍數是 6，試把左邊調成 2、右邊 O₂ 調成 3！',
+            reactants: [
+              { displayHtml: 'KClO<sub>3</sub>', parts: [{ type: 'atom', el: 'K', count: 1 }, { type: 'atom', el: 'Cl', count: 1 }, { type: 'atom', el: 'O', count: 3 }] }
+            ],
+            products: [
+              { displayHtml: 'KCl', parts: [{ type: 'atom', el: 'K', count: 1 }, { type: 'atom', el: 'Cl', count: 1 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ]
+          }
+        ],
+
+        // 第二階：進階應用（金屬置換與括號酸鹼中和）
+        2: [
+          {
+            id: 'L2-1',
+            type: '金屬與稀酸置換',
+            hint: '右邊氯化鋅（ZnCl₂）有 2 個氯原子，氫氣（H₂）有 2 個氫原子，只需要調整左邊鹽酸（HCl）的系數即可！',
+            reactants: [
+              { displayHtml: 'Zn', parts: [{ type: 'atom', el: 'Zn', count: 1 }] },
+              { displayHtml: 'HCl', parts: [{ type: 'atom', el: 'H', count: 1 }, { type: 'atom', el: 'Cl', count: 1 }] }
+            ],
+            products: [
+              { displayHtml: 'ZnCl<sub>2</sub>', parts: [{ type: 'atom', el: 'Zn', count: 1 }, { type: 'atom', el: 'Cl', count: 2 }] },
+              { displayHtml: 'H<sub>2</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }] }
+            ]
+          },
+          {
+            id: 'L2-2',
+            type: '中和反應（含括號）',
+            hint: '觀察粒子卡！Mg(OH)₂ 裡面有 2 個獨立的 (OH) 團，每個 (OH) 團需要配 1 個 HCl 的 H⁺ 才能結合成 1 個 H₂O。',
+            reactants: [
+              {
+                displayHtml: 'Mg(OH)<sub>2</sub>',
+                parts: [
+                  { type: 'atom', el: 'Mg', count: 1 },
+                  { type: 'group', name: 'OH', count: 2, atoms: [{ el: 'O', count: 1 }, { el: 'H', count: 1 }] }
+                ]
+              },
+              { displayHtml: 'HCl', parts: [{ type: 'atom', el: 'H', count: 1 }, { type: 'atom', el: 'Cl', count: 1 }] }
+            ],
+            products: [
+              { displayHtml: 'MgCl<sub>2</sub>', parts: [{ type: 'atom', el: 'Mg', count: 1 }, { type: 'atom', el: 'Cl', count: 2 }] },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L2-3',
+            type: '沉澱反應（含括號）',
+            hint: '右邊 Fe(OH)₃ 括號外下標為 3，代表含有 3 個 (OH) 團！先調整左邊 NaOH 的系數為 3，再平衡 NaCl。',
+            reactants: [
+              { displayHtml: 'FeCl<sub>3</sub>', parts: [{ type: 'atom', el: 'Fe', count: 1 }, { type: 'atom', el: 'Cl', count: 3 }] },
+              { displayHtml: 'NaOH', parts: [{ type: 'atom', el: 'Na', count: 1 }, { type: 'atom', el: 'O', count: 1 }, { type: 'atom', el: 'H', count: 1 }] }
+            ],
+            products: [
+              {
+                displayHtml: 'Fe(OH)<sub>3</sub>',
+                parts: [
+                  { type: 'atom', el: 'Fe', count: 1 },
+                  { type: 'group', name: 'OH', count: 3, atoms: [{ el: 'O', count: 1 }, { el: 'H', count: 1 }] }
+                ]
+              },
+              { displayHtml: 'NaCl', parts: [{ type: 'atom', el: 'Na', count: 1 }, { type: 'atom', el: 'Cl', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L2-4',
+            type: '雙括號中和反應',
+            hint: '把 (NO₃) 視為一個整體小框框！右邊 Ca(NO₃)₂ 有 2 個 (NO₃) 團，所以左邊 HNO₃ 需要 2 份；接著點算氫原子就能平衡 H₂O。',
+            reactants: [
+              {
+                displayHtml: 'Ca(OH)<sub>2</sub>',
+                parts: [
+                  { type: 'atom', el: 'Ca', count: 1 },
+                  { type: 'group', name: 'OH', count: 2, atoms: [{ el: 'O', count: 1 }, { el: 'H', count: 1 }] }
+                ]
+              },
+              {
+                displayHtml: 'HNO<sub>3</sub>',
+                parts: [
+                  { type: 'atom', el: 'H', count: 1 },
+                  { type: 'atom', el: 'N', count: 1 },
+                  { type: 'atom', el: 'O', count: 3 }
+                ]
+              }
+            ],
+            products: [
+              {
+                displayHtml: 'Ca(NO<sub>3</sub>)<sub>2</sub>',
+                parts: [
+                  { type: 'atom', el: 'Ca', count: 1 },
+                  { type: 'group', name: 'NO₃', count: 2, atoms: [{ el: 'N', count: 1 }, { el: 'O', count: 3 }] }
+                ]
+              },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L2-5',
+            type: '金屬與硫酸（含硫酸根團）',
+            hint: '右邊 Al₂(SO₄)₃ 有 2 個 Al 原子及 3 個 (SO₄) 團！先調左邊 Al 為 2、H₂SO₄ 為 3，最後平衡右邊的 H₂。',
+            reactants: [
+              { displayHtml: 'Al', parts: [{ type: 'atom', el: 'Al', count: 1 }] },
+              { displayHtml: 'H<sub>2</sub>SO<sub>4</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'S', count: 1 }, { type: 'atom', el: 'O', count: 4 }] }
+            ],
+            products: [
+              {
+                displayHtml: 'Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>',
+                parts: [
+                  { type: 'atom', el: 'Al', count: 2 },
+                  { type: 'group', name: 'SO₄', count: 3, atoms: [{ el: 'S', count: 1 }, { el: 'O', count: 4 }] }
+                ]
+              },
+              { displayHtml: 'H<sub>2</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }] }
+            ]
+          },
+          {
+            id: 'L2-6',
+            type: '中和反應綜合挑戰',
+            hint: '先從最複雜的 Al₂(SO₄)₃ 入手：左邊需 2 個 Al(OH)₃（提供 2 個 Al）和 3 個 H₂SO₄（提供 3 個 SO₄ 團），最後數一數左邊共有多少個 H 和 O！',
+            reactants: [
+              {
+                displayHtml: 'Al(OH)<sub>3</sub>',
+                parts: [
+                  { type: 'atom', el: 'Al', count: 1 },
+                  { type: 'group', name: 'OH', count: 3, atoms: [{ el: 'O', count: 1 }, { el: 'H', count: 1 }] }
+                ]
+              },
+              { displayHtml: 'H<sub>2</sub>SO<sub>4</sub>', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'S', count: 1 }, { type: 'atom', el: 'O', count: 4 }] }
+            ],
+            products: [
+              {
+                displayHtml: 'Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>',
+                parts: [
+                  { type: 'atom', el: 'Al', count: 2 },
+                  { type: 'group', name: 'SO₄', count: 3, atoms: [{ el: 'S', count: 1 }, { el: 'O', count: 4 }] }
+                ]
+              },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          }
+        ],
+
+        // 第三階：高手挑戰（奇偶數配平與碳氫化合物燃燒）
+        3: [
+          {
+            id: 'L3-1',
+            type: '鐵的氧化（奇偶配平）',
+            hint: '左邊 O₂ 有 2 個氧，右邊 Fe₂O₃ 有 3 個氧。用最小公倍數 6：把 O₂ 調成 3、Fe₂O₃ 調成 2，最後平衡左邊的鐵（Fe）！',
+            reactants: [
+              { displayHtml: 'Fe', parts: [{ type: 'atom', el: 'Fe', count: 1 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'Fe<sub>2</sub>O<sub>3</sub>', parts: [{ type: 'atom', el: 'Fe', count: 2 }, { type: 'atom', el: 'O', count: 3 }] }
+            ]
+          },
+          {
+            id: 'L3-2',
+            type: '甲烷完全燃燒',
+            hint: '碳氫化合物燃燒口訣「先碳、次氫、最後氧」：先看 C（1 個），再看 H（左邊 4 個 → 右邊需 2 個 H₂O），最後點算右邊總氧數！',
+            reactants: [
+              { displayHtml: 'CH<sub>4</sub>', parts: [{ type: 'atom', el: 'C', count: 1 }, { type: 'atom', el: 'H', count: 4 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'CO<sub>2</sub>', parts: [{ type: 'atom', el: 'C', count: 1 }, { type: 'atom', el: 'O', count: 2 }] },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L3-3',
+            type: '丙烷完全燃燒',
+            hint: '遵循「先 C、次 H、最後 O」：左邊 C₃H₈ 有 3 個 C 與 8 個 H，所以右邊需要 3 個 CO₂ 和 4 個 H₂O，最後點算右邊總共需要幾個 O₂！',
+            reactants: [
+              { displayHtml: 'C<sub>3</sub>H<sub>8</sub>', parts: [{ type: 'atom', el: 'C', count: 3 }, { type: 'atom', el: 'H', count: 8 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'CO<sub>2</sub>', parts: [{ type: 'atom', el: 'C', count: 1 }, { type: 'atom', el: 'O', count: 2 }] },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L3-4',
+            type: '乙烷完全燃燒（倍增技巧）',
+            hint: '若 C₂H₆ 系數為 1，右邊 2 個 CO₂ + 3 個 H₂O 共有 7 個氧原子（奇數，無法被 O₂ 整除）！把整條方程式先乘以 2（C₂H₆ 調成 2）即可順利配平！',
+            reactants: [
+              { displayHtml: 'C<sub>2</sub>H<sub>6</sub>', parts: [{ type: 'atom', el: 'C', count: 2 }, { type: 'atom', el: 'H', count: 6 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'CO<sub>2</sub>', parts: [{ type: 'atom', el: 'C', count: 1 }, { type: 'atom', el: 'O', count: 2 }] },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          },
+          {
+            id: 'L3-5',
+            type: '氨的催化氧化',
+            hint: '留意右邊 H₂O 的氧原子是單數，而左邊 O₂ 是雙數。試先把 NH₃ 調成 4、H₂O 調成 6（平衡 12 個 H），再平衡 N 和 O！',
+            reactants: [
+              { displayHtml: 'NH<sub>3</sub>', parts: [{ type: 'atom', el: 'N', count: 1 }, { type: 'atom', el: 'H', count: 3 }] },
+              { displayHtml: 'O<sub>2</sub>', parts: [{ type: 'atom', el: 'O', count: 2 }] }
+            ],
+            products: [
+              { displayHtml: 'NO', parts: [{ type: 'atom', el: 'N', count: 1 }, { type: 'atom', el: 'O', count: 1 }] },
+              { displayHtml: 'H<sub>2</sub>O', parts: [{ type: 'atom', el: 'H', count: 2 }, { type: 'atom', el: 'O', count: 1 }] }
+            ]
+          }
+        ]
+      };
+
+      // ==========================================
+      // 3. 數學與化學原子計算核心引擎
+      // ==========================================
+
+      /**
+       * 計算單一化學式單位內的各元素原子數量
+       * @param {Object} species - 物質定義物件
+       * @returns {Object} 元素符號對應原子數的字典，例如 { Mg: 1, O: 2, H: 2 }
+       */
+      function getUnitAtomCounts(species) {
+        const counts = {};
+        species.parts.forEach((part) => {
+          if (part.type === 'atom') {
+            counts[part.el] = (counts[part.el] || 0) + part.count;
+          } else if (part.type === 'group') {
+            part.atoms.forEach((subAtom) => {
+              counts[subAtom.el] = (counts[subAtom.el] || 0) + subAtom.count * part.count;
+            });
+          }
+        });
+        return counts;
+      }
+
+      /**
+       * 計算整條方程式左右兩邊的元素原子總數
+       * @param {Object} question - 題目物件
+       * @param {Array<number>} coeffs - 當前所有物質系數陣列（反應物在前，生成物在後）
+       */
+      function calculateEquationTotals(question, coeffs) {
+        const leftTotals = {};
+        const rightTotals = {};
+        const elementOrder = [];
+
+        const registerElement = (el) => {
+          if (!elementOrder.includes(el)) {
+            elementOrder.push(el);
+          }
+        };
+
+        // 統計反應物（左邊）
+        question.reactants.forEach((species, idx) => {
+          const coeff = coeffs[idx];
+          const unitCounts = getUnitAtomCounts(species);
+          Object.entries(unitCounts).forEach(([el, count]) => {
+            registerElement(el);
+            leftTotals[el] = (leftTotals[el] || 0) + count * coeff;
+          });
+        });
+
+        // 統計生成物（右邊）
+        const offset = question.reactants.length;
+        question.products.forEach((species, idx) => {
+          const coeff = coeffs[offset + idx];
+          const unitCounts = getUnitAtomCounts(species);
+          Object.entries(unitCounts).forEach(([el, count]) => {
+            registerElement(el);
+            rightTotals[el] = (rightTotals[el] || 0) + count * coeff;
+          });
+        });
+
+        return { leftTotals, rightTotals, elementOrder };
+      }
+
+      /**
+       * 檢查一組系數是否使左右原子數相等
+       */
+      function isAtomCountBalanced(question, coeffs) {
+        const { leftTotals, rightTotals, elementOrder } = calculateEquationTotals(question, coeffs);
+        return elementOrder.every((el) => (leftTotals[el] || 0) === (rightTotals[el] || 0));
+      }
+
+      /**
+       * 計算陣列所有正整數的最大公因數（GCD）
+       */
+      function getArrayGCD(numbers) {
+        const gcdTwo = (a, b) => (b === 0 ? a : gcdTwo(b, a % b));
+        return numbers.reduce((acc, val) => gcdTwo(acc, val));
+      }
+
+      // 啟動時嚴格過濾題庫：確保完全排除「初始全 1 即已平衡」的題目
+      const QUESTION_BANK = {};
+      Object.keys(RAW_QUESTION_BANK).forEach((lvl) => {
+        QUESTION_BANK[lvl] = RAW_QUESTION_BANK[lvl].filter((q) => {
+          const totalSpecies = q.reactants.length + q.products.length;
+          const allOnes = new Array(totalSpecies).fill(1);
+          return !isAtomCountBalanced(q, allOnes);
+        });
+      });
+
+      // ==========================================
+      // 4. 應用程式全域狀態管理 (Single Source of Truth)
+      // ==========================================
+      const appState = {
+        mode: 'practice',        // 'practice' | 'exam'
+        difficulty: 1,           // 1 | 2 | 3
+        questionIndex: 0,        // 當前難度下的題目索引
+        coefficients: [],        // 當前題目各物質系數陣列（預設全 1）
+        isCurrentSolved: false,  // 當前題目是否已成功答對（防止同一題重複刷分）
+        showHint: false,         // 是否展開解題提示
+        // 計分與學習紀錄
+        examScore: 0,
+        examStreak: 0,
+        maxExamStreak: 0,
+        examSolvedIds: new Set(),
+        practiceSolvedIds: new Set()
+      };
+
+      // 取得當前題目物件
+      function getCurrentQuestion() {
+        const list = QUESTION_BANK[appState.difficulty];
+        return list[appState.questionIndex % list.length];
+      }
+
+      // 初始化或重置當前題目系數為全 1
+      function resetCoefficientsForCurrentQuestion() {
+        const q = getCurrentQuestion();
+        const totalSpecies = q.reactants.length + q.products.length;
+        appState.coefficients = new Array(totalSpecies).fill(1);
+        appState.isCurrentSolved = false;
+        hideFeedbackBanner();
+      }
+
+      // ==========================================
+      // 5. 音效合成器（Web Audio API，零外部檔案依賴）
+      // ==========================================
+      function playTone(type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          const now = ctx.currentTime;
+          if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);       // C5
+            osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+            osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          } else if (type === 'warning') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.setValueAtTime(200, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === 'tap') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          }
+        } catch (e) {
+          // 忽略瀏覽器音訊自動播放限制錯誤
+        }
+      }
+
+      // ==========================================
+      // 6. UI 提示與回饋輔助函式
+      // ==========================================
+      let toastTimer = null;
+
+      function showToast(message, icon = '💡', variant = 'dark') {
+        const container = document.getElementById('toast-container');
+        const box = document.getElementById('toast-box');
+        const iconEl = document.getElementById('toast-icon');
+        const msgEl = document.getElementById('toast-message');
+
+        iconEl.textContent = icon;
+        msgEl.textContent = message;
+
+        box.className = 'px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 ';
+        if (variant === 'danger') {
+          box.className += 'bg-red-600 text-white border-red-700';
+        } else if (variant === 'warning') {
+          box.className += 'bg-amber-500 text-white border-amber-600';
+        } else {
+          box.className += 'bg-slate-900 text-white border-slate-700';
+        }
+
+        container.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
+        container.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          container.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+          container.classList.remove('opacity-100', 'translate-y-0');
+        }, 3200);
+      }
+
+      function showFeedbackBanner(type, title, detail) {
+        const banner = document.getElementById('feedback-banner');
+        const iconEl = document.getElementById('feedback-icon');
+        const titleEl = document.getElementById('feedback-title');
+        const detailEl = document.getElementById('feedback-detail');
+
+        banner.classList.remove(
+          'hidden',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+          'bg-amber-50', 'border-amber-200', 'text-amber-900',
+          'bg-rose-50', 'border-rose-200', 'text-rose-900'
+        );
+
+        if (type === 'success') {
+          banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          iconEl.textContent = '🎉';
+        } else if (type === 'gcd') {
+          banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+          iconEl.textContent = '➗';
+        } else {
+          banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+          iconEl.textContent = '🧐';
+        }
+
+        titleEl.textContent = title;
+        detailEl.textContent = detail;
+      }
+
+      function hideFeedbackBanner() {
+        document.getElementById('feedback-banner').classList.add('hidden');
+      }
+
+      // ==========================================
+      // 7. 畫面渲染器 (DOM Renderers)
+      // ==========================================
+
+      /**
+       * 渲染頂部模式切換按鈕與計分板狀態
+       */
+      function renderHeaderAndMode() {
+        const btnPractice = document.getElementById('btn-mode-practice');
+        const btnExam = document.getElementById('btn-mode-exam');
+        const practicePill = document.getElementById('practice-status-pill');
+        const examPill = document.getElementById('exam-score-pill');
+        const examBlindNotice = document.getElementById('exam-blind-notice');
+        const practiceVisuals = document.getElementById('practice-visuals-wrapper');
+
+        if (appState.mode === 'practice') {
+          btnPractice.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+          btnExam.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          
+          practicePill.classList.remove('hidden');
+          practicePill.classList.add('flex');
+          examPill.classList.add('hidden');
+          examPill.classList.remove('flex');
+
+          examBlindNotice.classList.add('hidden');
+          practiceVisuals.classList.remove('hidden');
+        } else {
+          btnExam.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-white shadow-sm';
+          btnPractice.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+
+          practicePill.classList.add('hidden');
+          practicePill.classList.remove('flex');
+          examPill.classList.remove('hidden');
+          examPill.classList.add('flex');
+
+          examBlindNotice.classList.remove('hidden');
+          practiceVisuals.classList.add('hidden');
+        }
+
+        document.getElementById('display-score').textContent = appState.examScore;
+        document.getElementById('display-streak').textContent = appState.examStreak;
+      }
+
+      /**
+       * 渲染難度標籤與題目進度資訊
+       */
+      function renderDifficultyAndMeta() {
+        const tabs = document.querySelectorAll('.level-tab');
+        tabs.forEach((tab) => {
+          const lvl = Number(tab.dataset.level);
+          if (lvl === appState.difficulty) {
+            tab.className = 'level-tab flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm whitespace-nowrap';
+          } else {
+            tab.className = 'level-tab flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap';
+          }
+        });
+
+        const list = QUESTION_BANK[appState.difficulty];
+        const q = getCurrentQuestion();
+        document.getElementById('question-title-badge').textContent = `題目 ${(appState.questionIndex % list.length) + 1} / ${list.length}`;
+        document.getElementById('question-reaction-type').textContent = q.type;
+
+        // 渲染提示框
+        const hintBanner = document.getElementById('hint-banner');
+        document.getElementById('hint-text').textContent = q.hint;
+        if (appState.showHint) {
+          hintBanner.classList.remove('hidden');
+        } else {
+          hintBanner.classList.add('hidden');
+        }
+      }
+
+      /**
+       * 建立單一物質的系數控制與化學式卡片
+       */
+      function createSpeciesControlElement(species, globalIndex) {
+        const coeff = appState.coefficients[globalIndex];
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-center gap-1 sm:gap-1.5 bg-white px-2 py-1.5 sm:px-3 sm:py-2 rounded-2xl border border-slate-200 shadow-xs transition-all';
+
+        // 減號按鈕（觸控區域充足）
+        const btnMinus = document.createElement('button');
+        btnMinus.type = 'button';
+        btnMinus.setAttribute('aria-label', '減少系數');
+        btnMinus.textContent = '−';
+        btnMinus.disabled = coeff <= 1;
+        btnMinus.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-black text-base sm:text-lg flex items-center justify-center transition-all select-none ${
+          coeff <= 1
+            ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
+            : 'bg-slate-100 hover:bg-indigo-100 active:scale-90 text-slate-700 hover:text-indigo-700'
+        }`;
+        btnMinus.addEventListener('click', () => {
+          if (appState.coefficients[globalIndex] > 1) {
+            appState.coefficients[globalIndex] -= 1;
+            appState.isCurrentSolved = false;
+            hideFeedbackBanner();
+            playTone('tap');
+            renderApp();
+          }
+        });
+
+        // 系數數字徽章
+        const coeffBadge = document.createElement('span');
+        coeffBadge.textContent = coeff;
+        coeffBadge.className = `w-6 sm:w-8 text-center font-black text-base sm:text-xl select-none ${
+          coeff > 1 ? 'text-indigo-600' : 'text-slate-700'
+        }`;
+
+        // 加號按鈕
+        const btnPlus = document.createElement('button');
+        btnPlus.type = 'button';
+        btnPlus.setAttribute('aria-label', '增加系數');
+        btnPlus.textContent = '+';
+        btnPlus.disabled = coeff >= 12;
+        btnPlus.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-black text-base sm:text-lg flex items-center justify-center transition-all select-none ${
+          coeff >= 12
+            ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
+            : 'bg-indigo-50 hover:bg-indigo-600 active:scale-90 text-indigo-700 hover:text-white'
+        }`;
+        btnPlus.addEventListener('click', () => {
+          if (appState.coefficients[globalIndex] < 12) {
+            appState.coefficients[globalIndex] += 1;
+            appState.isCurrentSolved = false;
+            hideFeedbackBanner();
+            playTone('tap');
+            renderApp();
+          }
+        });
+
+        // 化學式文字（綁定下標防呆點擊偵測）
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'chem-formula font-extrabold text-base sm:text-2xl text-slate-900 tracking-tight pl-1 select-none';
+        formulaSpan.innerHTML = species.displayHtml;
+
+        // 為所有 <sub> 下標綁定點擊防呆震動警告
+        formulaSpan.querySelectorAll('sub').forEach((subEl) => {
+          subEl.title = '下標代表物質固定組成，不可修改';
+          subEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            wrapper.classList.remove('animate-shake');
+            void wrapper.offsetWidth; // 觸發 reflow 重新播放動畫
+            wrapper.classList.add('animate-shake', 'border-red-400', 'bg-red-50/40');
+            setTimeout(() => {
+              wrapper.classList.remove('border-red-400', 'bg-red-50/40');
+            }, 600);
+            playTone('warning');
+            showToast('下標代表物質的固定組成，不能修改！請調整前方的系數。', '🚫', 'danger');
+          });
+        });
+
+        wrapper.appendChild(btnMinus);
+        wrapper.appendChild(coeffBadge);
+        wrapper.appendChild(btnPlus);
+        wrapper.appendChild(formulaSpan);
+
+        return wrapper;
+      }
+
+      /**
+       * 渲染互動化學方程式區（左反應物 -> 右生成物）
+       */
+      function renderEquationWorkspace() {
+        const q = getCurrentQuestion();
+        const leftContainer = document.getElementById('reactants-equation-list');
+        const rightContainer = document.getElementById('products-equation-list');
+
+        leftContainer.innerHTML = '';
+        rightContainer.innerHTML = '';
+
+        // 反應物
+        q.reactants.forEach((species, idx) => {
+          if (idx > 0) {
+            const plusSign = document.createElement('span');
+            plusSign.textContent = '+';
+            plusSign.className = 'font-black text-slate-400 text-base sm:text-xl select-none';
+            leftContainer.appendChild(plusSign);
+          }
+          leftContainer.appendChild(createSpeciesControlElement(species, idx));
+        });
+
+        // 生成物
+        const offset = q.reactants.length;
+        q.products.forEach((species, idx) => {
+          if (idx > 0) {
+            const plusSign = document.createElement('span');
+            plusSign.textContent = '+';
+            plusSign.className = 'font-black text-slate-400 text-base sm:text-xl select-none';
+            rightContainer.appendChild(plusSign);
+          }
+          rightContainer.appendChild(createSpeciesControlElement(species, offset + idx));
+        });
+      }
+
+      /**
+       * 渲染無球棍「化學式單位粒子卡」（支援括號原子團獨立小框框）
+       */
+      function renderParticleVisuals() {
+        if (appState.mode !== 'practice') return;
+
+        const q = getCurrentQuestion();
+        const leftParticles = document.getElementById('reactants-particles-container');
+        const rightParticles = document.getElementById('products-particles-container');
+
+        leftParticles.innerHTML = '';
+        rightParticles.innerHTML = '';
+
+        // 建立單一圓形原子徽章（無球棍）
+        const createAtomBadge = (elSymbol) => {
+          const info = ELEMENTS[elSymbol] || { symbol: elSymbol, bg: 'bg-slate-600', text: 'text-white', border: 'border-slate-700' };
+          const badge = document.createElement('span');
+          badge.textContent = info.symbol;
+          badge.title = `${info.name} (${info.symbol})`;
+          // 手機直向時圓球自動縮小至 w-5 h-5，平板/桌面為 w-7 h-7
+          badge.className = `w-5 h-5 sm:w-7 sm:h-7 rounded-full border ${info.bg} ${info.text} ${info.border} text-[10px] sm:text-xs font-black inline-flex items-center justify-center shadow-2xs select-none shrink-0`;
+          return badge;
+        };
+
+        // 建立單一化學式單位卡片（虛線外框）
+        const createSingleUnitCard = (species) => {
+          const unitCard = document.createElement('div');
+          unitCard.className = 'border-2 border-dashed border-slate-300 bg-white rounded-xl p-1 sm:p-1.5 inline-flex flex-wrap items-center justify-center gap-1 shadow-2xs';
+
+          species.parts.forEach((part) => {
+            if (part.type === 'atom') {
+              for (let i = 0; i < part.count; i++) {
+                unitCard.appendChild(createAtomBadge(part.el));
+              }
+            } else if (part.type === 'group') {
+              // 括號原子團：重複渲染 part.count 個獨立實線小框框
+              for (let g = 0; g < part.count; g++) {
+                const groupBox = document.createElement('div');
+                groupBox.title = `括號原子團 (${part.name})`;
+                groupBox.className = 'border border-solid border-indigo-400 bg-indigo-50/80 rounded-lg px-1 py-0.5 inline-flex items-center gap-0.5';
+
+                part.atoms.forEach((subAtom) => {
+                  for (let k = 0; k < subAtom.count; k++) {
+                    groupBox.appendChild(createAtomBadge(subAtom.el));
+                  }
+                });
+
+                unitCard.appendChild(groupBox);
+              }
+            }
+          });
+
+          return unitCard;
+        };
+
+        // 渲染某一側的所有物質組群
+        const renderSideGroup = (speciesList, startOffset, targetContainer) => {
+          speciesList.forEach((species, idx) => {
+            const coeff = appState.coefficients[startOffset + idx];
+
+            const speciesBlock = document.createElement('div');
+            speciesBlock.className = 'bg-white/70 rounded-2xl p-1.5 sm:p-2 border border-slate-200/70';
+
+            // 物質小標題（例如：2 × Mg(OH)₂）
+            const header = document.createElement('div');
+            header.className = 'chem-formula text-[11px] sm:text-xs font-extrabold text-slate-600 mb-1.5 flex items-center justify-between px-1';
+            header.innerHTML = `<span>${coeff} × ${species.displayHtml}</span><span class="text-[10px] font-bold text-slate-400">${coeff} 組</span>`;
+            speciesBlock.appendChild(header);
+
+            // 單位卡網格容器
+            const cardsGrid = document.createElement('div');
+            cardsGrid.className = 'flex flex-wrap items-center justify-center gap-1.5';
+            for (let c = 0; c < coeff; c++) {
+              cardsGrid.appendChild(createSingleUnitCard(species));
+            }
+            speciesBlock.appendChild(cardsGrid);
+
+            targetContainer.appendChild(speciesBlock);
+          });
+        };
+
+        renderSideGroup(q.reactants, 0, leftParticles);
+        renderSideGroup(q.products, q.reactants.length, rightParticles);
+      }
+
+      /**
+       * 渲染元素原子對比天平與頁尾元素色卡圖例
+       */
+      function renderScalesAndLegend() {
+        const q = getCurrentQuestion();
+        const { leftTotals, rightTotals, elementOrder } = calculateEquationTotals(q, appState.coefficients);
+
+        // 1. 更新頁尾元素色卡圖例
+        const legendContainer = document.getElementById('element-legend-list');
+        legendContainer.innerHTML = '';
+        elementOrder.forEach((el) => {
+          const info = ELEMENTS[el] || { symbol: el, name: el, bg: 'bg-slate-600', text: 'text-white', border: 'border-slate-700' };
+          const item = document.createElement('div');
+          item.className = 'inline-flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200';
+          item.innerHTML = `
+            <span class="w-4 h-4 rounded-full border ${info.bg} ${info.text} ${info.border} text-[9px] font-black inline-flex items-center justify-center">${info.symbol}</span>
+            <span class="font-bold text-slate-700">${info.name} (${info.symbol})</span>
+          `;
+          legendContainer.appendChild(item);
+        });
+
+        // 2. 若在練習模式，渲染元素原子天平
+        if (appState.mode !== 'practice') return;
+
+        const scalesContainer = document.getElementById('scales-container');
+        scalesContainer.innerHTML = '';
+
+        elementOrder.forEach((el) => {
+          const info = ELEMENTS[el] || { symbol: el, name: el, bg: 'bg-slate-600', text: 'text-white', border: 'border-slate-700' };
+          const leftCount = leftTotals[el] || 0;
+          const rightCount = rightTotals[el] || 0;
+          const isEqual = leftCount === rightCount;
+
+          // 計算天平傾斜角度：左重往左傾(-9deg)，右重往右傾(+9deg)，相等水平(0deg)
+          let tiltDeg = 0;
+          if (leftCount > rightCount) tiltDeg = -9;
+          else if (leftCount < rightCount) tiltDeg = 9;
+
+          const card = document.createElement('div');
+          card.className = `p-2.5 sm:p-3 rounded-2xl border transition-colors ${
+            isEqual ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'
+          }`;
+
+          // 頂部元素名稱與狀態標籤
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between mb-1.5';
+          topRow.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full border ${info.bg} ${info.text} ${info.border} text-[10px] font-black inline-flex items-center justify-center">${info.symbol}</span>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800">${info.name} (${info.symbol})</span>
+            </div>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+              isEqual
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-rose-100 text-rose-700'
+            }">
+              ${isEqual ? '✓ 已平衡' : leftCount > rightCount ? '左邊較多' : '右邊較多'}
+            </span>
+          `;
+          card.appendChild(topRow);
+
+          // 天平視覺橫樑與左右托盤數字
+          const beamWrapper = document.createElement('div');
+          beamWrapper.className = 'relative pt-1 pb-1 flex flex-col items-center';
+          beamWrapper.innerHTML = `
+            <div class="scale-beam w-full max-w-[240px] flex items-center justify-between px-2" style="transform: rotate(${tiltDeg}deg);">
+              <div class="px-2.5 py-0.5 rounded-lg font-black text-xs sm:text-sm border ${
+                isEqual ? 'bg-white text-emerald-700 border-emerald-300' : 'bg-white text-slate-800 border-slate-300'
+              }">
+                左：${leftCount}
+              </div>
+              <div class="flex-1 h-1.5 mx-1.5 rounded-full ${isEqual ? 'bg-emerald-500' : 'bg-amber-500'}"></div>
+              <div class="px-2.5 py-0.5 rounded-lg font-black text-xs sm:text-sm border ${
+                isEqual ? 'bg-white text-emerald-700 border-emerald-300' : 'bg-white text-slate-800 border-slate-300'
+              }">
+                右：${rightCount}
+              </div>
+            </div>
+            <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[8px] ${
+              isEqual ? 'border-b-emerald-600' : 'border-b-slate-400'
+            } -mt-0.5"></div>
+          `;
+          card.appendChild(beamWrapper);
+
+          scalesContainer.appendChild(card);
+        });
+      }
+
+      /**
+       * 統一呼叫全部渲染器
+       */
+      function renderApp() {
+        renderHeaderAndMode();
+        renderDifficultyAndMeta();
+        renderEquationWorkspace();
+        renderParticleVisuals();
+        renderScalesAndLegend();
+      }
+
+      // ==========================================
+      // 8. 答案驗證、GCD 最簡比偵測與模式切換邏輯
+      // ==========================================
+
+      function handleCheckAnswer() {
+        const q = getCurrentQuestion();
+        const { leftTotals, rightTotals, elementOrder } = calculateEquationTotals(q, appState.coefficients);
+
+        // 1. 檢查左右各元素原子數是否完全相等
+        const unbalancedElements = elementOrder.filter(
+          (el) => (leftTotals[el] || 0) !== (rightTotals[el] || 0)
+        );
+
+        if (unbalancedElements.length > 0) {
+          playTone('warning');
+
+          if (appState.mode === 'exam') {
+            // 測驗模式答錯：連擊歸零，但不洩漏天平細節
+            appState.examStreak = 0;
+            renderHeaderAndMode();
+            showFeedbackBanner(
+              'error',
+              '尚未平衡！連擊紀錄已歸零',
+              '反應物與生成物的原子總數仍未相等，請重新點算各元素的（系數 × 下標）再試一次！'
+            );
+          } else {
+            // 練習模式答錯：指出第一個未平衡的元素協助引導
+            const firstEl = unbalancedElements[0];
+            const elName = ELEMENTS[firstEl] ? `${ELEMENTS[firstEl].name} (${firstEl})` : firstEl;
+            showFeedbackBanner(
+              'error',
+              `方程式尚未平衡（還有 ${unbalancedElements.length} 種元素未平衡）`,
+              `例如「${elName}」：左邊目前有 ${leftTotals[firstEl] || 0} 個，右邊有 ${rightTotals[firstEl] || 0} 個。請觀察下方天平繼續調整！`
+            );
+          }
+          return;
+        }
+
+        // 2. 左右原子已平衡，檢查是否為最簡整數比（GCD === 1）
+        const gcd = getArrayGCD(appState.coefficients);
+        if (gcd > 1) {
+          playTone('warning');
+          showFeedbackBanner(
+            'gcd',
+            '左右原子數目已經平衡！但系數未化簡',
+            `所有系數還可以同時除以 ${gcd}，請將系數化為「最簡整數比」才算完成喔！`
+          );
+          return;
+        }
+
+        // 3. 完全正確（原子守恆且為最簡整數比）！
+        playTone('success');
+
+        if (appState.mode === 'exam') {
+          if (!appState.isCurrentSolved) {
+            appState.examStreak += 1;
+            if (appState.examStreak > appState.maxExamStreak) {
+              appState.maxExamStreak = appState.examStreak;
+            }
+            const earnedPoints = 100 + appState.examStreak * 10;
+            appState.examScore += earnedPoints;
+            appState.examSolvedIds.add(q.id);
+            appState.isCurrentSolved = true;
+            renderHeaderAndMode();
+
+            showFeedbackBanner(
+              'success',
+              `完全正確！獲得 +${earnedPoints} 分（連擊 🔥 ${appState.examStreak}）`,
+              '你已成功運用質量守恆定律平衡此化學方程式，請按「下一題」繼續挑戰！'
+            );
+          } else {
+            showFeedbackBanner(
+              'success',
+              '此題已完成計分！',
+              '請點擊「下一題」挑戰新的化學方程式。'
+            );
+          }
+        } else {
+          appState.practiceSolvedIds.add(q.id);
+          appState.isCurrentSolved = true;
+          showFeedbackBanner(
+            'success',
+            '太棒了！化學方程式已完全平衡！',
+            '所有元素的原子種類與數目在反應前後完全相等，且系數已是最簡整數比。準備好後可切換至「測驗模式」自我挑戰！'
+          );
+        }
+      }
+
+      /**
+       * 切換「練習模式」與「測驗模式」
+       * 強制重置當前題目系數為 1，防止偷看天平作弊
+       */
+      function switchMode(newMode) {
+        if (appState.mode === newMode) return;
+        appState.mode = newMode;
+        appState.showHint = false;
+        resetCoefficientsForCurrentQuestion();
+        renderApp();
+
+        if (newMode === 'exam') {
+          showToast('已進入測驗模式！天平與粒子圖已隱藏，本題系數已重置為 1。', '📝', 'warning');
+        } else {
+          showToast('已切換至練習模式（不計分），本題系數已重置為 1。', '🔬', 'dark');
+        }
+      }
+
+      // ==========================================
+      // 9. 成績總結卡 Modal 與剪貼簿功能
+      // ==========================================
+      function openReportModal() {
+        const modal = document.getElementById('report-modal');
+        const now = new Date();
+        const timeStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        document.getElementById('report-timestamp').textContent = `紀錄時間：${timeStr}`;
+        document.getElementById('report-exam-score').textContent = appState.examScore;
+        document.getElementById('report-max-streak').textContent = appState.maxExamStreak;
+        document.getElementById('report-exam-solved').textContent = `${appState.examSolvedIds.size} 題`;
+        document.getElementById('report-practice-solved').textContent = `${appState.practiceSolvedIds.size} 題`;
+
+        // 根據測驗分數與解題數給予評級稱號
+        let rankTitle = '化學平衡見習生';
+        let rankEmoji = '🧪';
+        if (appState.examScore >= 1000 || appState.examSolvedIds.size >= 8) {
+          rankTitle = '化學方程式平衡大師';
+          rankEmoji = '🏆';
+        } else if (appState.examScore >= 500 || appState.examSolvedIds.size >= 4) {
+          rankTitle = '守恆定律資優生';
+          rankEmoji = '🌟';
+        } else if (appState.examSolvedIds.size >= 1 || appState.practiceSolvedIds.size >= 2) {
+          rankTitle = '穩紮穩打實驗員';
+          rankEmoji = '⚗️';
+        }
+
+        document.getElementById('report-rank-title').textContent = rankTitle;
+        document.getElementById('report-rank-emoji').textContent = rankEmoji;
+
+        modal.classList.remove('hidden');
+      }
+
+      function closeReportModal() {
+        document.getElementById('report-modal').classList.add('hidden');
+      }
+
+      function copyReportSummary() {
+        const studentName = document.getElementById('student-name-input').value.trim() || '未填寫姓名';
+        const rankTitle = document.getElementById('report-rank-title').textContent;
+        const summaryText = [
+          '【中三化學｜化學方程式平衡練習成績單】',
+          `學生資料：${studentName}`,
+          `綜合評級：${rankTitle}`,
+          `測驗模式總分：${appState.examScore} 分`,
+          `最高連擊 (Streak)：${appState.maxExamStreak}`,
+          `測驗答對題數：${appState.examSolvedIds.size} 題`,
+          `練習探索完成：${appState.practiceSolvedIds.size} 題`
+        ].join('\n');
+
+        // 使用相容 iFrame 的 document.execCommand('copy') 複製文字
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = summaryText;
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.opacity = '0';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製文字成績紀錄，可直接貼上至 Google Classroom！', '📋', 'dark');
+        } catch (err) {
+          showToast('請直接螢幕截圖此卡片繳交功課。', '📸', 'warning');
+        }
+        document.body.removeChild(tempTextarea);
+      }
+
+      // ==========================================
+      // 10. 事件監聽綁定與程式入口
+      // ==========================================
+      function bindEvents() {
+        // 雙模式切換
+        document.getElementById('btn-mode-practice').addEventListener('click', () => switchMode('practice'));
+        document.getElementById('btn-mode-exam').addEventListener('click', () => switchMode('exam'));
+
+        // 三階難度切換
+        document.querySelectorAll('.level-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const newLevel = Number(tab.dataset.level);
+            if (appState.difficulty !== newLevel) {
+              appState.difficulty = newLevel;
+              appState.questionIndex = 0;
+              appState.showHint = false;
+              resetCoefficientsForCurrentQuestion();
+              renderApp();
+            }
+          });
+        });
+
+        // 重置本題系數
+        document.getElementById('btn-reset-current').addEventListener('click', () => {
+          resetCoefficientsForCurrentQuestion();
+          playTone('tap');
+          renderApp();
+          showToast('已將本題所有系數重置為 1。', '↺', 'dark');
+        });
+
+        // 解題提示開關
+        document.getElementById('btn-toggle-hint').addEventListener('click', () => {
+          appState.showHint = !appState.showHint;
+          renderDifficultyAndMeta();
+        });
+
+        // 檢查答案
+        document.getElementById('btn-check-answer').addEventListener('click', handleCheckAnswer);
+
+        // 下一題
+        document.getElementById('btn-next-question').addEventListener('click', () => {
+          const list = QUESTION_BANK[appState.difficulty];
+          appState.questionIndex = (appState.questionIndex + 1) % list.length;
+          appState.showHint = false;
+          resetCoefficientsForCurrentQuestion();
+          playTone('tap');
+          renderApp();
+        });
+
+        // 成績總結卡 Modal
+        document.getElementById('btn-open-report').addEventListener('click', openReportModal);
+        document.getElementById('btn-close-report').addEventListener('click', closeReportModal);
+        document.getElementById('btn-modal-done').addEventListener('click', closeReportModal);
+        document.getElementById('btn-copy-report').addEventListener('click', copyReportSummary);
+
+        // 點擊 Modal 背景關閉
+        document.getElementById('report-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'report-modal') closeReportModal();
+        });
+      }
+
+      // 啟動初始化
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          resetCoefficientsForCurrentQuestion();
+          bindEvents();
+          renderApp();
+        } catch (err) {
+          console.error('初始化應用程式時發生錯誤：', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
