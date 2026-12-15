@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>中三化學實驗室｜首 20 號原子電子圖與週期表概念</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%': { transform: 'translateX(-6px)' },
+              '40%': { transform: 'translateX(6px)' },
+              '60%': { transform: 'translateX(-4px)' },
+              '80%': { transform: 'translateX(4px)' },
+            },
+            popIn: {
+              '0%': { transform: 'scale(0.9)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.38s ease-in-out',
+            popIn: 'popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 電子層軌道點擊感應區懸停提示 */
+    .shell-hit-ring {
+      cursor: pointer;
+      transition: stroke 0.18s ease;
+    }
+    .shell-hit-ring:hover {
+      stroke: rgba(99, 102, 241, 0.22);
+    }
+
+    /* 電子符號點擊移除互動 */
+    .electron-marker {
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .electron-marker:hover {
+      transform: scale(1.3);
+    }
+
+    /* 隱藏數字輸入框上下箭頭 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =========================================================
+       頂部導航列：課程標題、雙模式切換（練習 vs 5題默書）、計分板
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- 左側：品牌與課題名稱 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- 電子層圖 SVG 圖示 -->
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+            <circle cx="12" cy="12" r="8.5" />
+            <circle cx="12" cy="3.5" r="1.5" fill="currentColor" />
+            <circle cx="12" cy="20.5" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">中三化學</span>
+            <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight">電子圖與週期表概念</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">首 20 號中性原子・電子層（週期）・最外層電子（族）</p>
+        </div>
+      </div>
+
+      <!-- 中央：練習模式 vs 5題測驗默書模式 切換 -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <button id="btn-mode-practice" type="button"
+          class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+          <span>🔬 練習模式</span>
+        </button>
+        <button id="btn-mode-exam" type="button"
+          class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>📝 5 題測驗默書</span>
+        </button>
+      </div>
+
+      <!-- 右側：狀態 / 計分連擊與成績單按鈕 -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <!-- 練習模式提示膠囊 -->
+        <div id="practice-status-pill" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>自由探索（不計分）</span>
+        </div>
+
+        <!-- 測驗默書計分與連擊膠囊 -->
+        <div id="exam-score-pill" class="hidden items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl">
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-amber-700 leading-none">默書分數</div>
+            <div class="text-sm sm:text-base font-black text-amber-900 leading-tight">
+              <span id="display-exam-score">0</span><span class="text-[11px] font-bold text-amber-600">/100</span>
+            </div>
+          </div>
+          <div class="h-6 w-px bg-amber-200"></div>
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-orange-700 leading-none">連擊</div>
+            <div class="text-sm sm:text-base font-black text-orange-600 leading-tight flex items-center justify-center gap-0.5">
+              <span>🔥</span><span id="display-exam-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 默書成績總結卡按鈕 -->
+        <button id="btn-open-report" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-1.5">
+          <span>📊</span>
+          <span class="hidden sm:inline">成績總結卡</span>
+          <span class="sm:hidden">成績</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域浮動提示橫幅（取代 alert） -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+    <div id="toast-box" class="px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 bg-slate-900 text-white border-slate-700">
+      <span id="toast-icon" class="text-base shrink-0">💡</span>
+      <span id="toast-message" class="leading-snug">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       主內容區
+       ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+
+    <!-- 練習模式專屬工具列：三類題型篩選 + 首 20 號元素快速選單 -->
+    <section id="practice-toolbar" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 w-full sm:w-auto">
+          <span class="text-xs font-extrabold text-slate-500 mr-1 shrink-0">題型練習：</span>
+          <button type="button" data-qtype="MIX" class="qtype-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-2xs whitespace-nowrap">
+            混合三類題型
+          </button>
+          <button type="button" data-qtype="A" class="qtype-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            題型 A：標準默書（給元素）
+          </button>
+          <button type="button" data-qtype="B" class="qtype-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            題型 B：概念畫圖（給原子序）
+          </button>
+          <button type="button" data-qtype="C" class="qtype-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            題型 C：週期表反推
+          </button>
+        </div>
+
+        <button id="btn-practice-random" type="button"
+          class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-colors ml-auto sm:ml-0">
+          🎲 隨機抽一題
+        </button>
+      </div>
+
+      <!-- 首 20 號元素快捷導覽列 -->
+      <div class="flex items-center gap-1 overflow-x-auto pb-1 pt-1 border-t border-slate-100">
+        <span class="text-[11px] font-bold text-slate-400 mr-1 shrink-0">元素表 (1–20)：</span>
+        <div id="element-quick-strip" class="flex items-center gap-1">
+          <!-- JS 動態生成 1 至 20 號按鈕 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 測驗默書模式進度列（僅測驗模式顯示） -->
+    <section id="exam-progress-bar" class="hidden bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 rounded-2xl border border-amber-200 p-3 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-black">5 題默書進行中</span>
+        <span id="exam-step-label" class="text-sm sm:text-base font-black text-slate-900">第 1 / 5 題</span>
+      </div>
+
+      <!-- 5 顆進度圓點指示器 -->
+      <div id="exam-dots-container" class="flex items-center gap-2">
+        <!-- JS 動態生成 5 題狀態燈 -->
+      </div>
+
+      <button id="btn-restart-exam" type="button"
+        class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition-colors">
+        🔄 重新抽取 5 題
+      </button>
+    </section>
+
+    <!-- =========================================================
+         核心雙欄工作區：左側「互動電子圖 SVG 畫布」，右側「考題與概念作答區」
+         ========================================================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+      <!-- 左側：手動增減電子層 SVG 互動畫布（佔 6 欄） -->
+      <section class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col justify-between gap-3">
+        
+        <!-- 畫布頂部工具列：點/叉符號切換 + 清空重置 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <!-- 點 (•) / 叉 (×) 雙符號切換開關 -->
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold text-slate-600">電子符號：</span>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="btn-symbol-dot" type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-black transition-all bg-indigo-600 text-white shadow-2xs">
+                ● 圓點 (•)
+              </button>
+              <button id="btn-symbol-cross" type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-black transition-all text-slate-600 hover:text-slate-900">
+                ✕ 交叉 (×)
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-reset-canvas" type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 text-xs font-bold transition-all">
+            ↺ 清空重置畫布
+          </button>
+        </div>
+
+        <!-- SVG 電子圖主畫布（起始僅顯示原子核，由學生手動新增電子層） -->
+        <div class="relative w-full max-w-[360px] aspect-square mx-auto flex items-center justify-center my-1 bg-slate-50/70 rounded-3xl border border-slate-200/80">
+          <svg id="electron-diagram-svg" viewBox="0 0 360 360" class="w-full h-full select-none overflow-visible">
+            <defs>
+              <radialGradient id="nucleusFill" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#1e1b4b" />
+              </radialGradient>
+            </defs>
+
+            <!-- 方位淡提示標籤（上、下、左、右）協助建立排布習慣 -->
+            <g fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">
+              <text x="180" y="14">上</text>
+              <text x="180" y="352">下</text>
+              <text x="14" y="184">左</text>
+              <text x="346" y="184">右</text>
+            </g>
+
+            <!-- 動態繪製的電子層圓環群組（初始為空） -->
+            <g id="svg-shells-group"></g>
+
+            <!-- 中央原子核 -->
+            <g id="svg-nucleus-group">
+              <circle cx="180" cy="180" r="28" fill="url(#nucleusFill)" stroke="#c7d2fe" stroke-width="2.5" />
+              <text id="svg-nucleus-symbol" x="180" y="182" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="20" font-weight="900">Mg</text>
+            </g>
+
+            <!-- 動態繪製的「上下左右」成對電子群組 -->
+            <g id="svg-electrons-group"></g>
+          </svg>
+
+          <!-- 當畫布上還沒有任何電子層時的引導提示浮層 -->
+          <div id="empty-shell-callout" class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-indigo-600/95 text-white text-[11px] sm:text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap pointer-events-none animate-bounce">
+            👇 請先按下方「＋ 新增電子層」畫出圓圈！
+          </div>
+        </div>
+
+        <!-- 畫布底部：手動增減電子層按鈕列（做法 1 核心互動） -->
+        <div class="flex flex-col gap-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-add-shell" type="button"
+              class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <span>＋ 新增電子層</span>
+            </button>
+            <button id="btn-remove-shell" type="button"
+              class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 active:scale-95 text-slate-700 hover:text-rose-600 border border-slate-200 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5">
+              <span>− 移除最外層</span>
+            </button>
+          </div>
+
+          <!-- 狀態摘要膠囊：目前電子層數 & 電子總數（僅練習模式顯示即時提示，測驗模式隱藏防洩題） -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">
+              已畫電子層：<strong id="status-shell-count" class="text-indigo-700 text-sm">0</strong> 層
+            </span>
+            <span class="font-bold text-slate-600">
+              已放電子總數：<strong id="status-electron-count" class="text-slate-900 text-sm">0</strong> 粒
+            </span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 右側：題目任務卡、各層電子微調器、原子序/週期/族作答區（佔 6 欄） -->
+      <section class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col justify-between gap-4">
+        
+        <div class="flex flex-col gap-4">
+          <!-- 1. 題目任務橫幅 -->
+          <div id="question-prompt-card" class="bg-gradient-to-br from-indigo-50 to-blue-50/70 border border-indigo-200 rounded-2xl p-3.5 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+              <span id="q-type-tag" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">
+                題型 A：標準默書題
+              </span>
+              <span id="q-instruction-short" class="text-[11px] font-bold text-indigo-700">
+                請寫出原子序、畫電子圖並判斷週期與族
+              </span>
+            </div>
+            <h2 id="q-main-title" class="text-lg sm:text-xl font-black text-slate-900">
+              請畫出「鎂 (Mg)」的中性原子電子圖
+            </h2>
+            <p id="q-sub-desc" class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+              提示：回想鎂在首 20 號元素中的位置，先填入原子序，再加圓圈排電子！
+            </p>
+          </div>
+
+          <!-- 2. 已建立電子層的快捷微調列（點擊軌道或按這裡的 − / + 皆可加減電子） -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold text-slate-700">各電子層電子微調（點擊軌道或按 ＋/−）：</span>
+              <span class="text-[11px] font-bold text-slate-400">排布順序：上 → 下 → 左 → 右</span>
+            </div>
+            <div id="dynamic-shells-controls" class="grid grid-cols-2 gap-2">
+              <!-- JS 動態生成已新增的電子層微調卡 -->
+            </div>
+          </div>
+
+          <!-- 3. 原子序、週期與族三大核心概念作答區 -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-col gap-3">
+            <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+              <span>📋</span>
+              <span>原子結構與週期表位置考核：</span>
+            </div>
+
+            <!-- 原子序 Z 作答欄 -->
+            <div class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <label for="input-atomic-z" class="text-xs sm:text-sm font-extrabold text-slate-800 block">
+                  原子序 (Z) ＝ 質子數
+                </label>
+                <span class="text-[11px] text-slate-400 font-medium">中性原子中，質子數等於電子總數</span>
+              </div>
+              <div id="atomic-z-control-box" class="flex items-center gap-1.5">
+                <button id="btn-z-minus" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700">−</button>
+                <input id="input-atomic-z" type="number" min="1" max="20" placeholder="?"
+                  class="w-14 h-9 text-center font-black text-base text-indigo-700 bg-indigo-50/60 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="btn-z-plus" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700">＋</button>
+              </div>
+            </div>
+
+            <!-- 週期 & 族 雙欄下拉／選擇器 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- 所屬週期 -->
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <label for="select-period" class="block text-xs font-extrabold text-slate-800 mb-1">
+                  所屬週期（＝ 電子層數目）
+                </label>
+                <select id="select-period"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- 請選擇週期 --</option>
+                  <option value="1">第 1 週期</option>
+                  <option value="2">第 2 週期</option>
+                  <option value="3">第 3 週期</option>
+                  <option value="4">第 4 週期</option>
+                </select>
+              </div>
+
+              <!-- 所屬族數 -->
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <label for="select-group" class="block text-xs font-extrabold text-slate-800 mb-1">
+                  所屬族數（＝ 最外層電子數）
+                </label>
+                <select id="select-group"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- 請選擇族 --</option>
+                  <option value="NONE">不屬於任何一族</option>
+                  <option value="I">第 I 族</option>
+                  <option value="II">第 II 族</option>
+                  <option value="III">第 III 族</option>
+                  <option value="IV">第 IV 族</option>
+                  <option value="V">第 V 族</option>
+                  <option value="VI">第 VI 族</option>
+                  <option value="VII">第 VII 族</option>
+                  <option value="0">第 0 族（貴氣體）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 即時批改與錯因診斷回饋橫幅 -->
+        <div id="feedback-banner" class="hidden p-3.5 sm:p-4 rounded-2xl border text-xs sm:text-sm flex flex-col gap-2 animate-popIn">
+          <div class="flex items-start gap-2.5">
+            <span id="feedback-icon" class="text-lg shrink-0 mt-0.5">✅</span>
+            <div class="flex-1">
+              <p id="feedback-title" class="font-extrabold text-sm sm:text-base"></p>
+              <div id="feedback-details-list" class="font-medium mt-1 space-y-1 leading-relaxed opacity-95"></div>
+            </div>
+          </div>
+
+          <!-- 正確答案對照摘要與「檢視正確電子圖」切換鈕 -->
+          <div id="correct-solution-box" class="hidden mt-1 pt-2.5 border-t border-current/15 flex flex-wrap items-center justify-between gap-2">
+            <div id="correct-solution-text" class="text-xs font-extrabold"></div>
+            <button id="btn-toggle-solution-diagram" type="button"
+              class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-900 border border-slate-300 text-xs font-extrabold shadow-2xs transition-all">
+              👁️ 在畫布預覽正確電子圖
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. 底部操作按鈕列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+          <button id="btn-hint" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+            <span>💡 概念提示</span>
+          </button>
+
+          <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+            <button id="btn-submit-answer" type="button"
+              class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm sm:text-base font-extrabold shadow-md shadow-indigo-200 transition-all flex items-center gap-2">
+              <span>✓ 提交答案</span>
+            </button>
+
+            <button id="btn-next-question" type="button"
+              class="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm sm:text-base font-extrabold shadow-md shadow-emerald-200 transition-all flex items-center gap-1.5">
+              <span id="btn-next-label">下一題</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       5 題默書成績總結卡 Modal（含逐題覆盤表，供截圖交功課）
+       ========================================================= -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-popIn">
+      
+      <!-- 頂部橫幅 -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-5 text-white relative shrink-0">
+        <button id="btn-close-report" type="button" aria-label="關閉成績卡"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">
+          ✕
+        </button>
+        <div class="text-indigo-100 text-xs font-bold mb-1">HK S3 CHEMISTRY • 首 20 號原子電子圖與週期表</div>
+        <h3 class="text-xl font-black tracking-tight">中三化學電子圖默書成績單</h3>
+        <p id="report-timestamp" class="text-xs text-indigo-100 mt-1 opacity-90"></p>
+      </div>
+
+      <!-- 捲動內容區 -->
+      <div class="p-5 overflow-y-auto flex flex-col gap-4">
+        
+        <!-- 班別姓名輸入欄 -->
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <label for="student-name-input" class="block text-[11px] font-bold text-slate-500 mb-1">
+            班別及姓名（填寫後可直接截圖上傳 Google Classroom）：
+          </label>
+          <input id="student-name-input" type="text" placeholder="例如：3A 陳大文 (15)"
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- 評價徽章 -->
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <div>
+            <div class="text-[11px] font-bold text-amber-700">默書綜合評級</div>
+            <div id="report-rank-title" class="text-lg font-black text-amber-900">原子結構見習生</div>
+          </div>
+          <div id="report-rank-emoji" class="text-3xl">⚛️</div>
+        </div>
+
+        <!-- 數據概覽 -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] font-bold text-slate-500">默書總分</div>
+            <div class="text-xl font-black text-indigo-600 mt-0.5"><span id="report-score">0</span><span class="text-xs text-slate-400">/100</span></div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] font-bold text-slate-500">答對題數</div>
+            <div class="text-xl font-black text-emerald-600 mt-0.5"><span id="report-correct-count">0</span><span class="text-xs text-slate-400">/5</span></div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] font-bold text-slate-500">最高連擊</div>
+            <div class="text-xl font-black text-orange-600 mt-0.5 flex items-center justify-center gap-0.5">
+              <span>🔥</span><span id="report-max-streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 題默書逐題覆盤明細表 -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-slate-100 px-3.5 py-2 text-xs font-extrabold text-slate-700 flex items-center justify-between">
+            <span>本次 5 題默書覆盤明細</span>
+            <span class="text-[11px] text-slate-500">每題 20 分</span>
+          </div>
+          <div id="report-review-list" class="divide-y divide-slate-100 text-xs">
+            <!-- JS 動態生成 5 題明細 -->
+          </div>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="btn-copy-report" type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs sm:text-sm font-bold transition-all">
+            📋 複製文字紀錄
+          </button>
+          <button id="btn-modal-done" type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition-all">
+            返回頁面
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 香港中三化學（CMI）互動網頁 App：首 20 號原子電子圖與週期表概念
+     * 嚴格遵循 v3.0 最終定案版規格：
+     * 1. 首 20 號中性原子（Z = 1..20），不含離子與化學鍵
+     * 2. 做法 1：初始畫布僅有原子核，手動按「＋ 新增電子層」與「− 移除最外層」增減圓圈
+     * 3. 方案 A：「上下左右」四方位成對自動排版，支援圓點 (•) 與交叉 (×) 雙符號切換
+     * 4. 香港中三標準：He 屬「第 0 族」，H 屬「不屬於任何一族 (NONE)」
+     * 5. 混合三類考題：A（給元素名符號）、B（給原子序）、C（給週期與族反推）
+     * 6. 練習模式 vs 5 題隨機默書模式（每題提交即時批改，答完 5 題顯示成績單）
+     */
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. 首 20 號中性原子資料庫（香港中三課程標準）
+      // ============================================================
+      const ELEMENTS_20 = [
+        { z: 1,  symbol: 'H',  cn: '氫', period: 1, group: 'NONE', groupLabel: '不屬於任何一族', shells: [1] },
+        { z: 2,  symbol: 'He', cn: '氦', period: 1, group: '0',    groupLabel: '第 0 族（貴氣體）', shells: [2] },
+        { z: 3,  symbol: 'Li', cn: '鋰', period: 2, group: 'I',    groupLabel: '第 I 族', shells: [2, 1] },
+        { z: 4,  symbol: 'Be', cn: '鈹', period: 2, group: 'II',   groupLabel: '第 II 族', shells: [2, 2] },
+        { z: 5,  symbol: 'B',  cn: '硼', period: 2, group: 'III',  groupLabel: '第 III 族', shells: [2, 3] },
+        { z: 6,  symbol: 'C',  cn: '碳', period: 2, group: 'IV',   groupLabel: '第 IV 族', shells: [2, 4] },
+        { z: 7,  symbol: 'N',  cn: '氮', period: 2, group: 'V',    groupLabel: '第 V 族', shells: [2, 5] },
+        { z: 8,  symbol: 'O',  cn: '氧', period: 2, group: 'VI',   groupLabel: '第 VI 族', shells: [2, 6] },
+        { z: 9,  symbol: 'F',  cn: '氟', period: 2, group: 'VII',  groupLabel: '第 VII 族', shells: [2, 7] },
+        { z: 10, symbol: 'Ne', cn: '氖', period: 2, group: '0',    groupLabel: '第 0 族（貴氣體）', shells: [2, 8] },
+        { z: 11, symbol: 'Na', cn: '鈉', period: 3, group: 'I',    groupLabel: '第 I 族', shells: [2, 8, 1] },
+        { z: 12, symbol: 'Mg', cn: '鎂', period: 3, group: 'II',   groupLabel: '第 II 族', shells: [2, 8, 2] },
+        { z: 13, symbol: 'Al', cn: '鋁', period: 3, group: 'III',  groupLabel: '第 III 族', shells: [2, 8, 3] },
+        { z: 14, symbol: 'Si', cn: '矽', period: 3, group: 'IV',   groupLabel: '第 IV 族', shells: [2, 8, 4] },
+        { z: 15, symbol: 'P',  cn: '磷', period: 3, group: 'V',    groupLabel: '第 V 族', shells: [2, 8, 5] },
+        { z: 16, symbol: 'S',  cn: '硫', period: 3, group: 'VI',   groupLabel: '第 VI 族', shells: [2, 8, 6] },
+        { z: 17, symbol: 'Cl', cn: '氯', period: 3, group: 'VII',  groupLabel: '第 VII 族', shells: [2, 8, 7] },
+        { z: 18, symbol: 'Ar', cn: '氬', period: 3, group: '0',    groupLabel: '第 0 族（貴氣體）', shells: [2, 8, 8] },
+        { z: 19, symbol: 'K',  cn: '鉀', period: 4, group: 'I',    groupLabel: '第 I 族', shells: [2, 8, 8, 1] },
+        { z: 20, symbol: 'Ca', cn: '鈣', period: 4, group: 'II',   groupLabel: '第 II 族', shells: [2, 8, 8, 2] }
+      ];
+
+      // 四條電子層軌道半徑與容量上限
+      const SHELL_CONFIG = [
+        { index: 0, name: '第 1 層', radius: 60,  max: 2 },
+        { index: 1, name: '第 2 層', radius: 94,  max: 8 },
+        { index: 2, name: '第 3 層', radius: 128, max: 8 },
+        { index: 3, name: '第 4 層', radius: 162, max: 2 }
+      ];
+
+      // ============================================================
+      // 2. 應用程式狀態管理 (Single Source of Truth)
+      // ============================================================
+      const state = {
+        mode: 'practice',           // 'practice' | 'exam'
+        symbolStyle: 'dot',         // 'dot' (•) | 'cross' (×)
+
+        // 畫布狀態：陣列長度代表學生手動新增了多少個電子層（0 到 4）
+        // 例如 [] 代表 0 層；[2, 5] 代表 2 層（第1層2粒、第2層5粒）
+        userShells: [],
+
+        // 練習模式專屬狀態
+        practiceFilterType: 'MIX',  // 'MIX' | 'A' | 'B' | 'C'
+        practiceElementZ: 12,       // 預設從鎂 (Mg) 開始
+        practiceCurrentType: 'A',   // 當前練習題實際題型 'A' | 'B' | 'C'
+
+        // 5 題測驗默書模式專屬狀態
+        examQuestions: [],          // 長度 5 的陣列：{ el, qType, status: 'pending'|'correct'|'wrong', userSummary: '' }
+        examCurrentIndex: 0,        // 0..4
+        examScore: 0,
+        examStreak: 0,
+        maxExamStreak: 0,
+
+        // 批改與預覽狀態
+        isCurrentSubmitted: false,
+        previewingSolution: false   // 提交後是否正在畫布上預覽正確電子圖
+      };
+
+      // 輔助：洗牌函式
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // 取得當前活躍題目物件 { el, qType }
+      function getActiveTask() {
+        if (state.mode === 'exam') {
+          return state.examQuestions[state.examCurrentIndex];
+        } else {
+          const el = ELEMENTS_20.find((e) => e.z === state.practiceElementZ) || ELEMENTS_20[0];
+          return { el, qType: state.practiceCurrentType };
+        }
+      }
+
+      // ============================================================
+      // 3. 音效與浮動提示（取代 alert）
+      // ============================================================
+      function playSound(type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const now = ctx.currentTime;
+
+          if (type === 'pop') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          } else if (type === 'remove') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          } else if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+            osc.frequency.setValueAtTime(783.99, now + 0.18);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          } else if (type === 'error') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.setValueAtTime(185, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          }
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg, icon = '💡', variant = 'dark') {
+        const container = document.getElementById('toast-container');
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-icon').textContent = icon;
+        document.getElementById('toast-message').textContent = msg;
+
+        box.className = 'px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 ';
+        if (variant === 'danger') box.className += 'bg-rose-600 text-white border-rose-700';
+        else if (variant === 'warning') box.className += 'bg-amber-500 text-white border-amber-600';
+        else box.className += 'bg-slate-900 text-white border-slate-700';
+
+        container.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
+        container.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          container.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+          container.classList.remove('opacity-100', 'translate-y-0');
+        }, 3000);
+      }
+
+      // ============================================================
+      // 4. 「上下左右」四方位成對座標計算演算法（方案 A）
+      // ============================================================
+
+      /**
+       * 計算某一電子層上 count 粒電子的標準「上下左右」成對座標
+       * - 第 1, 4 層（上限 2）：第 1 粒「上」，第 2 粒「下」
+       * - 第 2, 3 層（上限 8）：
+       *   1~4 粒（單電子分佔四方位）：上 → 下 → 左 → 右
+       *   5~8 粒（與原有單電子兩兩成對）：上 → 下 → 左 → 右 並排對稱
+       * @param {number} shellIdx - 0..3
+       * @param {number} count - 該層電子數
+       * @returns {Array<{x: number, y: number}>}
+       */
+      function computeCardinalElectronCoords(shellIdx, count) {
+        const cx = 180;
+        const cy = 180;
+        const R = SHELL_CONFIG[shellIdx].radius;
+        const pairGap = 7; // 成對電子之間的並排間距（px）
+
+        // 四個標準方位基準點
+        const POS = {
+          TOP:    { x: cx,     y: cy - R, axis: 'x' },
+          BOTTOM: { x: cx,     y: cy + R, axis: 'x' },
+          LEFT:   { x: cx - R, y: cy,     axis: 'y' },
+          RIGHT:  { x: cx + R, y: cy,     axis: 'y' }
+        };
+
+        const coords = [];
+
+        if (shellIdx === 0 || shellIdx === 3) {
+          // 第 1 層與第 4 層（上限 2 粒）：第 1 粒在「上」，第 2 粒在「下」
+          if (count >= 1) coords.push({ x: POS.TOP.x, y: POS.TOP.y });
+          if (count >= 2) coords.push({ x: POS.BOTTOM.x, y: POS.BOTTOM.y });
+          return coords;
+        }
+
+        // 第 2 層與第 3 層（上限 8 粒）：依「上、下、左、右」分配單電子與成對電子
+        const order = [POS.TOP, POS.BOTTOM, POS.LEFT, POS.RIGHT];
+        order.forEach((slot, dirIdx) => {
+          const singleNum = dirIdx + 1; // 1, 2, 3, 4
+          const pairNum = dirIdx + 5;   // 5, 6, 7, 8
+
+          if (count >= pairNum) {
+            // 該方位已成對（2 粒並排對稱）
+            if (slot.axis === 'x') {
+              coords.push({ x: slot.x - pairGap, y: slot.y });
+              coords.push({ x: slot.x + pairGap, y: slot.y });
+            } else {
+              coords.push({ x: slot.x, y: slot.y - pairGap });
+              coords.push({ x: slot.x, y: slot.y + pairGap });
+            }
+          } else if (count >= singleNum) {
+            // 該方位目前為 1 粒單電子，正中置於軌道上
+            coords.push({ x: slot.x, y: slot.y });
+          }
+        });
+
+        return coords;
+      }
+
+      // ============================================================
+      // 5. 畫布互動操作（手動新增/移除電子層 + 增減電子）
+      // ============================================================
+      function handleAddShell() {
+        if (state.isCurrentSubmitted && state.mode === 'exam') return;
+        if (state.userShells.length >= 4) {
+          playSound('error');
+          showToast('首 20 號元素最多只有 4 個電子層！', '🚫', 'danger');
+          return;
+        }
+        state.userShells.push(0);
+        state.previewingSolution = false;
+        if (state.mode === 'practice') {
+          state.isCurrentSubmitted = false;
+          document.getElementById('feedback-banner').classList.add('hidden');
+        }
+        playSound('pop');
+        renderApp();
+      }
+
+      function handleRemoveShell() {
+        if (state.isCurrentSubmitted && state.mode === 'exam') return;
+        if (state.userShells.length === 0) {
+          playSound('error');
+          showToast('畫布上目前沒有電子層可移除！', 'ℹ️', 'warning');
+          return;
+        }
+        state.userShells.pop();
+        state.previewingSolution = false;
+        if (state.mode === 'practice') {
+          state.isCurrentSubmitted = false;
+          document.getElementById('feedback-banner').classList.add('hidden');
+        }
+        playSound('remove');
+        renderApp();
+      }
+
+      function addElectronToShell(shellIdx) {
+        if (state.isCurrentSubmitted && state.mode === 'exam') return;
+        if (shellIdx >= state.userShells.length) return;
+        const maxCap = SHELL_CONFIG[shellIdx].max;
+        if (state.userShells[shellIdx] >= maxCap) {
+          playSound('error');
+          showToast(`${SHELL_CONFIG[shellIdx].name} 最多只能容納 ${maxCap} 粒電子！`, '🚫', 'danger');
+          return;
+        }
+        state.userShells[shellIdx] += 1;
+        state.previewingSolution = false;
+        if (state.mode === 'practice') {
+          state.isCurrentSubmitted = false;
+          document.getElementById('feedback-banner').classList.add('hidden');
+        }
+        playSound('pop');
+        renderApp();
+      }
+
+      function removeElectronFromShell(shellIdx) {
+        if (state.isCurrentSubmitted && state.mode === 'exam') return;
+        if (shellIdx >= state.userShells.length) return;
+        if (state.userShells[shellIdx] <= 0) return;
+        state.userShells[shellIdx] -= 1;
+        state.previewingSolution = false;
+        if (state.mode === 'practice') {
+          state.isCurrentSubmitted = false;
+          document.getElementById('feedback-banner').classList.add('hidden');
+        }
+        playSound('remove');
+        renderApp();
+      }
+
+      // ============================================================
+      // 6. 題目初始化與模式切換邏輯
+      // ============================================================
+      function resolveQuestionType(preferred) {
+        if (preferred === 'A' || preferred === 'B' || preferred === 'C') return preferred;
+        const types = ['A', 'B', 'C'];
+        return types[Math.floor(Math.random() * types.length)];
+      }
+
+      function setupPracticeQuestion(z, qTypeOverride = null) {
+        state.practiceElementZ = z;
+        state.practiceCurrentType = resolveQuestionType(qTypeOverride || state.practiceFilterType);
+        resetCurrentQuestionInputs();
+        renderApp();
+      }
+
+      /**
+       * 開始一輪全新的 5 題隨機默書（不重複抽出 5 個元素，混搭 2 題 A + 1 題 B + 2 題 C）
+       */
+      function startNewFiveQuestionExam() {
+        const pickedElements = shuffleArray(ELEMENTS_20).slice(0, 5);
+        const typePool = shuffleArray(['A', 'A', 'B', 'C', 'C']);
+
+        state.examQuestions = pickedElements.map((el, idx) => ({
+          el,
+          qType: typePool[idx],
+          status: 'pending', // 'pending' | 'correct' | 'wrong'
+          userSummary: ''
+        }));
+        state.examCurrentIndex = 0;
+        state.examScore = 0;
+        state.examStreak = 0;
+        state.maxExamStreak = 0;
+        resetCurrentQuestionInputs();
+        renderApp();
+      }
+
+      function resetCurrentQuestionInputs() {
+        state.userShells = [];
+        state.isCurrentSubmitted = false;
+        state.previewingSolution = false;
+
+        const { el, qType } = getActiveTask();
+        const zInput = document.getElementById('input-atomic-z');
+        const periodSel = document.getElementById('select-period');
+        const groupSel = document.getElementById('select-group');
+        const zMinus = document.getElementById('btn-z-minus');
+        const zPlus = document.getElementById('btn-z-plus');
+
+        document.getElementById('feedback-banner').classList.add('hidden');
+        document.getElementById('correct-solution-box').classList.add('hidden');
+
+        // 根據題型 A / B / C 設定哪些欄位是「已知條件（鎖定顯示）」、哪些是「學生必答」
+        if (qType === 'A') {
+          // 題型 A：給元素名＋符號，考 Z、電子圖、週期、族
+          zInput.value = '';
+          zInput.disabled = false;
+          zMinus.disabled = false;
+          zPlus.disabled = false;
+
+          periodSel.value = '';
+          periodSel.disabled = false;
+
+          groupSel.value = '';
+          groupSel.disabled = false;
+        } else if (qType === 'B') {
+          // 題型 B：給元素名＋符號＋原子序 Z，考電子圖、週期、族
+          zInput.value = el.z;
+          zInput.disabled = true;
+          zMinus.disabled = true;
+          zPlus.disabled = true;
+
+          periodSel.value = '';
+          periodSel.disabled = false;
+
+          groupSel.value = '';
+          groupSel.disabled = false;
+        } else {
+          // 題型 C：給週期＋族，反推原子序 Z 與畫電子圖
+          zInput.value = '';
+          zInput.disabled = false;
+          zMinus.disabled = false;
+          zPlus.disabled = false;
+
+          periodSel.value = String(el.period);
+          periodSel.disabled = true;
+
+          groupSel.value = el.group;
+          groupSel.disabled = true;
+        }
+      }
+
+      // ============================================================
+      // 7. 畫面渲染器 (DOM Renderers)
+      // ============================================================
+      function renderHeaderAndToolbars() {
+        const btnP = document.getElementById('btn-mode-practice');
+        const btnE = document.getElementById('btn-mode-exam');
+        const pPill = document.getElementById('practice-status-pill');
+        const ePill = document.getElementById('exam-score-pill');
+        const pToolbar = document.getElementById('practice-toolbar');
+        const eBar = document.getElementById('exam-progress-bar');
+
+        if (state.mode === 'practice') {
+          btnP.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+          btnE.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          pPill.classList.remove('hidden');
+          pPill.classList.add('flex');
+          ePill.classList.add('hidden');
+          ePill.classList.remove('flex');
+          pToolbar.classList.remove('hidden');
+          eBar.classList.add('hidden');
+        } else {
+          btnE.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-white shadow-sm';
+          btnP.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          pPill.classList.add('hidden');
+          pPill.classList.remove('flex');
+          ePill.classList.remove('hidden');
+          ePill.classList.add('flex');
+          pToolbar.classList.add('hidden');
+          eBar.classList.remove('hidden');
+        }
+
+        document.getElementById('display-exam-score').textContent = state.examScore;
+        document.getElementById('display-exam-streak').textContent = state.examStreak;
+
+        // 練習模式元素快捷列 & 題型按鈕高亮
+        if (state.mode === 'practice') {
+          document.querySelectorAll('.qtype-filter-btn').forEach((btn) => {
+            const t = btn.dataset.qtype;
+            btn.className = t === state.practiceFilterType
+              ? 'qtype-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-2xs whitespace-nowrap'
+              : 'qtype-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap';
+          });
+
+          const strip = document.getElementById('element-quick-strip');
+          strip.innerHTML = '';
+          ELEMENTS_20.forEach((item) => {
+            const isSelected = item.z === state.practiceElementZ;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `px-2 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition-all border ${
+              isSelected
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 border-slate-200'
+            }`;
+            b.textContent = `${item.z}.${item.symbol}`;
+            b.title = `${item.cn} (${item.symbol})`;
+            b.addEventListener('click', () => setupPracticeQuestion(item.z));
+            strip.appendChild(b);
+          });
+        } else {
+          // 測驗模式 5 題進度燈
+          document.getElementById('exam-step-label').textContent = `第 ${state.examCurrentIndex + 1} / 5 題`;
+          const dotsWrap = document.getElementById('exam-dots-container');
+          dotsWrap.innerHTML = '';
+          state.examQuestions.forEach((q, idx) => {
+            const dot = document.createElement('div');
+            let style = 'bg-white text-slate-500 border-slate-300';
+            if (idx === state.examCurrentIndex) {
+              style = 'bg-amber-500 text-white border-amber-600 ring-2 ring-amber-200 scale-110';
+            } else if (q.status === 'correct') {
+              style = 'bg-emerald-500 text-white border-emerald-600';
+            } else if (q.status === 'wrong') {
+              style = 'bg-rose-500 text-white border-rose-600';
+            }
+            dot.className = `w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center transition-all ${style}`;
+            dot.textContent = q.status === 'correct' ? '✓' : q.status === 'wrong' ? '✕' : `${idx + 1}`;
+            dotsWrap.appendChild(dot);
+          });
+        }
+      }
+
+      function renderQuestionPrompt() {
+        const { el, qType } = getActiveTask();
+        const tagEl = document.getElementById('q-type-tag');
+        const shortEl = document.getElementById('q-instruction-short');
+        const titleEl = document.getElementById('q-main-title');
+        const subEl = document.getElementById('q-sub-desc');
+        const nucleusText = document.getElementById('svg-nucleus-symbol');
+
+        if (qType === 'A') {
+          tagEl.textContent = '題型 A：標準默書題';
+          tagEl.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-600 text-white';
+          shortEl.textContent = '考驗：原子序 ＋ 電子圖 ＋ 週期 ＋ 族';
+          titleEl.textContent = `請默寫並畫出「${el.cn} (${el.symbol})」的中性原子電子圖`;
+          subEl.textContent = `已知元素為「${el.cn} (${el.symbol})」，請填入原子序 Z、手動畫出電子層與電子，並選出週期與族。`;
+          nucleusText.textContent = el.symbol;
+        } else if (qType === 'B') {
+          tagEl.textContent = '題型 B：概念畫圖題';
+          tagEl.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-teal-600 text-white';
+          shortEl.textContent = '已知原子序 Z，考驗：電子圖 ＋ 週期 ＋ 族';
+          titleEl.textContent = `已知「${el.cn} (${el.symbol})」的原子序 Z = ${el.z}，請畫出電子圖`;
+          subEl.textContent = `中性原子共有 ${el.z} 粒電子，請由內至外新增電子層並放入電子，再判斷所屬週期與族。`;
+          nucleusText.textContent = el.symbol;
+        } else {
+          tagEl.textContent = '題型 C：週期表反推題';
+          tagEl.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-violet-600 text-white';
+          shortEl.textContent = '已知週期與族，反推：原子序 Z ＋ 電子圖';
+          titleEl.textContent = `某首 20 號元素位於「第 ${el.period} 週期、${el.groupLabel}」`;
+          subEl.textContent = `根據「週期 ＝ 電子層數」與「族 ＝ 最外層電子數」，反推其原子序 Z 並畫出電子圖！`;
+          // 提交前隱藏原子核符號以免洩題，提交後揭曉元素符號
+          nucleusText.textContent = state.isCurrentSubmitted ? el.symbol : '?';
+        }
+
+        // 更新下一題按鈕文字（測驗第 5 題提交後顯示「查看默書成績單」）
+        const nextLabel = document.getElementById('btn-next-label');
+        if (state.mode === 'exam' && state.examCurrentIndex === 4 && state.isCurrentSubmitted) {
+          nextLabel.textContent = '查看默書成績單';
+        } else if (state.mode === 'exam') {
+          nextLabel.textContent = `下一題 (${Math.min(state.examCurrentIndex + 2, 5)}/5)`;
+        } else {
+          nextLabel.textContent = '下一題';
+        }
+      }
+
+      function renderCanvasAndControls() {
+        const { el } = getActiveTask();
+        // 決定畫布目前要渲染哪一組電子層資料（學生作答 vs 正確答案預覽）
+        const activeShells = state.previewingSolution ? el.shells : state.userShells;
+
+        // 1. 符號切換鈕外觀
+        const btnDot = document.getElementById('btn-symbol-dot');
+        const btnCross = document.getElementById('btn-symbol-cross');
+        if (state.symbolStyle === 'dot') {
+          btnDot.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition-all bg-indigo-600 text-white shadow-2xs';
+          btnCross.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition-all text-slate-600 hover:text-slate-900';
+        } else {
+          btnCross.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition-all bg-indigo-600 text-white shadow-2xs';
+          btnDot.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition-all text-slate-600 hover:text-slate-900';
+        }
+
+        // 2. 引導浮層與狀態計數
+        const emptyCallout = document.getElementById('empty-shell-callout');
+        if (activeShells.length === 0) emptyCallout.classList.remove('hidden');
+        else emptyCallout.classList.add('hidden');
+
+        document.getElementById('status-shell-count').textContent = activeShells.length;
+        document.getElementById('status-electron-count').textContent = activeShells.reduce((a, b) => a + b, 0);
+
+        // 3. 繪製 SVG 電子層圓環與電子符號
+        const shellsGroup = document.getElementById('svg-shells-group');
+        const electronsGroup = document.getElementById('svg-electrons-group');
+        shellsGroup.innerHTML = '';
+        electronsGroup.innerHTML = '';
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const cx = 180;
+        const cy = 180;
+
+        // 由外至內繪製感應點擊環，確保內層軌道點擊精準命中
+        for (let i = activeShells.length - 1; i >= 0; i--) {
+          const spec = SHELL_CONFIG[i];
+
+          // 可見實線電子層圓環
+          const circle = document.createElementNS(svgNS, 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', spec.radius);
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', state.previewingSolution ? '#059669' : '#334155');
+          circle.setAttribute('stroke-width', '2');
+          shellsGroup.appendChild(circle);
+
+          // 透明寬點擊感應環（點擊該環即可在該層加入 1 粒電子）
+          if (!state.previewingSolution) {
+            const hitRing = document.createElementNS(svgNS, 'circle');
+            hitRing.setAttribute('cx', cx);
+            hitRing.setAttribute('cy', cy);
+            hitRing.setAttribute('r', spec.radius);
+            hitRing.setAttribute('fill', 'none');
+            hitRing.setAttribute('stroke', 'transparent');
+            hitRing.setAttribute('stroke-width', '26');
+            hitRing.setAttribute('class', 'shell-hit-ring');
+            hitRing.addEventListener('click', () => addElectronToShell(i));
+            shellsGroup.appendChild(hitRing);
+          }
+        }
+
+        // 繪製每一層的「上下左右」成對電子
+        activeShells.forEach((count, shellIdx) => {
+          if (count <= 0) return;
+          const coords = computeCardinalElectronCoords(shellIdx, count);
+          const color = state.previewingSolution ? '#059669' : '#e11d48';
+
+          coords.forEach((pt) => {
+            const markerGroup = document.createElementNS(svgNS, 'g');
+            markerGroup.setAttribute('class', 'electron-marker');
+
+            // 透明點擊熱區（方便手指點擊移除該粒電子）
+            const hitArea = document.createElementNS(svgNS, 'circle');
+            hitArea.setAttribute('cx', pt.x);
+            hitArea.setAttribute('cy', pt.y);
+            hitArea.setAttribute('r', '10');
+            hitArea.setAttribute('fill', 'transparent');
+            markerGroup.appendChild(hitArea);
+
+            if (state.symbolStyle === 'dot') {
+              const dot = document.createElementNS(svgNS, 'circle');
+              dot.setAttribute('cx', pt.x);
+              dot.setAttribute('cy', pt.y);
+              dot.setAttribute('r', '4.8');
+              dot.setAttribute('fill', color);
+              markerGroup.appendChild(dot);
+            } else {
+              const r = 4.6;
+              const l1 = document.createElementNS(svgNS, 'line');
+              l1.setAttribute('x1', pt.x - r);
+              l1.setAttribute('y1', pt.y - r);
+              l1.setAttribute('x2', pt.x + r);
+              l1.setAttribute('y2', pt.y + r);
+              l1.setAttribute('stroke', color);
+              l1.setAttribute('stroke-width', '2.5');
+              l1.setAttribute('stroke-linecap', 'round');
+
+              const l2 = document.createElementNS(svgNS, 'line');
+              l2.setAttribute('x1', pt.x + r);
+              l2.setAttribute('y1', pt.y - r);
+              l2.setAttribute('x2', pt.x - r);
+              l2.setAttribute('y2', pt.y + r);
+              l2.setAttribute('stroke', color);
+              l2.setAttribute('stroke-width', '2.5');
+              l2.setAttribute('stroke-linecap', 'round');
+
+              markerGroup.appendChild(l1);
+              markerGroup.appendChild(l2);
+            }
+
+            if (!state.previewingSolution) {
+              markerGroup.addEventListener('click', (e) => {
+                e.stopPropagation();
+                removeElectronFromShell(shellIdx);
+              });
+            }
+
+            electronsGroup.appendChild(markerGroup);
+          });
+        });
+
+        // 4. 渲染右側動態電子層微調卡片
+        const controlsGrid = document.getElementById('dynamic-shells-controls');
+        controlsGrid.innerHTML = '';
+
+        if (state.userShells.length === 0) {
+          controlsGrid.innerHTML = `
+            <div class="col-span-2 p-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 text-center text-xs font-bold text-slate-500">
+              尚未新增電子層。請先點擊左側「＋ 新增電子層」建立軌道！
+            </div>
+          `;
+        } else {
+          state.userShells.forEach((count, idx) => {
+            const spec = SHELL_CONFIG[idx];
+            const isFull = count === spec.max;
+            const card = document.createElement('div');
+            card.className = `p-2.5 rounded-xl border flex items-center justify-between ${
+              isFull ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50 border-slate-200'
+            }`;
+
+            card.innerHTML = `
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">${spec.name}</div>
+                <div class="text-[11px] font-bold ${isFull ? 'text-indigo-600' : 'text-slate-400'}">${count} / ${spec.max} 粒</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="dec" class="w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center ${
+                  count <= 0 ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200'
+                }">−</button>
+                <button type="button" data-action="inc" class="w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center ${
+                  count >= spec.max ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                }">＋</button>
+              </div>
+            `;
+
+            card.querySelector('[data-action="dec"]').addEventListener('click', () => removeElectronFromShell(idx));
+            card.querySelector('[data-action="inc"]').addEventListener('click', () => addElectronToShell(idx));
+            controlsGrid.appendChild(card);
+          });
+        }
+      }
+
+      function renderApp() {
+        renderHeaderAndToolbars();
+        renderQuestionPrompt();
+        renderCanvasAndControls();
+      }
+
+      // ============================================================
+      // 8. 智能批改與錯因診斷引擎
+      // ============================================================
+      function handleSubmitAnswer() {
+        const { el, qType } = getActiveTask();
+        const errors = [];
+
+        // 1. 檢核原子序 Z
+        const userZ = Number(document.getElementById('input-atomic-z').value);
+        if (!userZ || userZ < 1 || userZ > 20) {
+          errors.push('請先填入有效的原子序 Z（1 至 20 之間的整數）。');
+        } else if (userZ !== el.z) {
+          errors.push(`原子序不正確：你填寫了 Z = ${userZ}，正確原子序應為 Z = ${el.z}（${el.cn} ${el.symbol}）。`);
+        }
+
+        // 2. 檢核電子圖結構（分層診斷）
+        const shells = state.userShells;
+        if (shells.length === 0) {
+          errors.push('尚未畫出電子層：請按「＋ 新增電子層」建立電子層圓環並放入電子。');
+        } else {
+          // 檢查最外層是否留空（多畫了空白電子層）
+          if (shells[shells.length - 1] === 0) {
+            errors.push(`最外層不可留空！你畫了 ${shells.length} 個電子層，但第 ${shells.length} 層沒有放電子（目前排布 ${shells.join(', ')}），請按「− 移除最外層」刪除多餘的空圓環！`);
+          }
+
+          // 檢查由內至外填滿規則
+          for (let i = 0; i < shells.length - 1; i++) {
+            const cap = SHELL_CONFIG[i].max;
+            const hasOuter = shells.slice(i + 1).some((c) => c > 0);
+            if (shells[i] < cap && hasOuter) {
+              errors.push(`違反「由內至外填滿」規則：${SHELL_CONFIG[i].name} 必須先填滿 ${cap} 粒電子，才可把電子放入第 ${i + 2} 層！`);
+              break;
+            }
+          }
+
+          // 檢查電子總數與排布是否吻合目標原子
+          const totalElectrons = shells.reduce((a, b) => a + b, 0);
+          const isExactShellMatch =
+            shells.length === el.shells.length &&
+            shells.every((val, idx) => val === el.shells[idx]);
+
+          if (!isExactShellMatch && totalElectrons !== el.z) {
+            errors.push(`電子總數不符：你目前放置了 ${totalElectrons} 粒電子，而 ${el.cn}原子 (Z = ${el.z}) 應共有 ${el.z} 粒電子。`);
+          }
+        }
+
+        // 3. 檢核週期（電子層數）
+        const userPeriod = document.getElementById('select-period').value;
+        if (!userPeriod) {
+          errors.push('請選擇該元素所屬的「週期」。');
+        } else if (Number(userPeriod) !== el.period) {
+          errors.push(`週期判斷錯誤：${el.cn}原子有 ${el.period} 個電子層，因此屬於「第 ${el.period} 週期」（電子層數 ＝ 週期）。`);
+        }
+
+        // 4. 檢核族數（含 He 第 0 族與 H 不屬於任何一族專屬特例診斷）
+        const userGroup = document.getElementById('select-group').value;
+        if (!userGroup) {
+          errors.push('請選擇該元素所屬的「族數」。');
+        } else if (userGroup !== el.group) {
+          if (el.z === 2 && userGroup === 'II') {
+            errors.push('高頻陷阱提醒！氦（He）雖然最外層有 2 粒電子，但第 1 層上限本身就是 2 粒（已達穩定全滿電子結構），因此屬於「第 0 族（貴氣體）」，而不是第 II 族！');
+          } else if (el.z === 1 && userGroup === 'I') {
+            errors.push('概念提醒！氫（H）是非金屬，性質獨特，在中三元素週期表中「不屬於任何一族」，不可歸入第 I 族（鹼金屬）！');
+          } else {
+            const outerElectrons = el.shells[el.shells.length - 1];
+            errors.push(`族數判斷錯誤：${el.cn}原子最外層有 ${outerElectrons} 粒電子，應屬於「${el.groupLabel}」。`);
+          }
+        }
+
+        const isAllCorrect = errors.length === 0;
+
+        // 顯示批改結果橫幅
+        const banner = document.getElementById('feedback-banner');
+        const iconEl = document.getElementById('feedback-icon');
+        const titleEl = document.getElementById('feedback-title');
+        const listEl = document.getElementById('feedback-details-list');
+        const solBox = document.getElementById('correct-solution-box');
+        const solText = document.getElementById('correct-solution-text');
+
+        banner.classList.remove(
+          'hidden',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+          'bg-rose-50', 'border-rose-200', 'text-rose-900'
+        );
+        listEl.innerHTML = '';
+
+        // 紀錄並更新模式狀態
+        if (state.mode === 'exam') {
+          const qObj = state.examQuestions[state.examCurrentIndex];
+          if (!state.isCurrentSubmitted) {
+            state.isCurrentSubmitted = true;
+            const userDiagramStr = state.userShells.length > 0 ? state.userShells.join(', ') : '未畫';
+            qObj.userSummary = `Z=${userZ || '?'}｜排布(${userDiagramStr})｜第${userPeriod || '?'}週期`;
+
+            if (isAllCorrect) {
+              qObj.status = 'correct';
+              state.examScore += 20;
+              state.examStreak += 1;
+              if (state.examStreak > state.maxExamStreak) state.maxExamStreak = state.examStreak;
+            } else {
+              qObj.status = 'wrong';
+              state.examStreak = 0;
+            }
+          }
+        } else {
+          state.isCurrentSubmitted = true;
+        }
+
+        if (isAllCorrect) {
+          playSound('success');
+          banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          iconEl.textContent = '🎉';
+          titleEl.textContent = state.mode === 'exam'
+            ? `完全正確！本題獲得 +20 分（連擊 🔥 ${state.examStreak}）`
+            : `太棒了！完全答對「${el.cn} (${el.symbol})」的所有概念！`;
+
+          const p = document.createElement('p');
+          p.textContent = `標準答案：原子序 Z = ${el.z}｜電子排布 = ${el.shells.join(', ')}｜第 ${el.period} 週期｜${el.groupLabel}。`;
+          listEl.appendChild(p);
+          solBox.classList.add('hidden');
+        } else {
+          playSound('error');
+          banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+          iconEl.textContent = '🧐';
+          titleEl.textContent = state.mode === 'exam'
+            ? '本題有誤（0 分，連擊歸零），請查看以下診斷檢討：'
+            : `發現 ${errors.length} 項需要修正的地方：`;
+
+          errors.forEach((errMsg) => {
+            const p = document.createElement('p');
+            p.textContent = `• ${errMsg}`;
+            listEl.appendChild(p);
+          });
+
+          // 顯示標準答案對照與「預覽正確電子圖」按鈕
+          solBox.classList.remove('hidden');
+          solText.textContent = `標準答案：${el.cn} (${el.symbol})｜Z = ${el.z}｜排布：${el.shells.join(', ')}｜第 ${el.period} 週期・${el.groupLabel}`;
+          document.getElementById('btn-toggle-solution-diagram').textContent = '👁️ 在畫布預覽正確電子圖';
+        }
+
+        // 若為題型 C，提交後揭曉原子核符號
+        renderApp();
+      }
+
+      // ============================================================
+      // 9. 默書成績總結卡與剪貼簿
+      // ============================================================
+      function openReportModal() {
+        const now = new Date();
+        const timeStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        document.getElementById('report-timestamp').textContent = `紀錄時間：${timeStr}`;
+
+        const questions = state.examQuestions.length > 0 ? state.examQuestions : [];
+        const correctCount = questions.filter((q) => q.status === 'correct').length;
+
+        document.getElementById('report-score').textContent = state.examScore;
+        document.getElementById('report-correct-count').textContent = correctCount;
+        document.getElementById('report-max-streak').textContent = state.maxExamStreak;
+
+        let rankTitle = '原子結構見習生';
+        let rankEmoji = '⚛️';
+        if (state.examScore === 100) {
+          rankTitle = '滿分週期表小博士';
+          rankEmoji = '🏆';
+        } else if (state.examScore >= 80) {
+          rankTitle = '電子圖繪製高手';
+          rankEmoji = '🌟';
+        } else if (state.examScore >= 60) {
+          rankTitle = '穩步達標實驗員';
+          rankEmoji = '🧪';
+        }
+        document.getElementById('report-rank-title').textContent = rankTitle;
+        document.getElementById('report-rank-emoji').textContent = rankEmoji;
+
+        // 渲染 5 題逐題覆盤表
+        const reviewList = document.getElementById('report-review-list');
+        reviewList.innerHTML = '';
+
+        if (questions.length === 0) {
+          reviewList.innerHTML = `<div class="p-4 text-center text-slate-400 font-bold">尚未進行「5 題測驗默書」，請切換至測驗默書模式開始挑戰！</div>`;
+        } else {
+          questions.forEach((q, idx) => {
+            const row = document.createElement('div');
+            row.className = 'px-3.5 py-2.5 flex items-center justify-between gap-2 bg-white';
+            const statusBadge = q.status === 'correct'
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black">✓ 正確 (+20)</span>'
+              : q.status === 'wrong'
+                ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-black">✕ 錯誤</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-bold">未作答</span>';
+
+            row.innerHTML = `
+              <div>
+                <div class="font-extrabold text-slate-800">
+                  第 ${idx + 1} 題：${q.el.cn} (${q.el.symbol}, Z=${q.el.z})
+                  <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">題型 ${q.qType}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  標準：排布 (${q.el.shells.join(', ')})・第 ${q.el.period} 週期・${q.el.groupLabel}
+                </div>
+              </div>
+              <div class="shrink-0">${statusBadge}</div>
+            `;
+            reviewList.appendChild(row);
+          });
+        }
+
+        document.getElementById('report-modal').classList.remove('hidden');
+      }
+
+      function copyReportText() {
+        const studentName = document.getElementById('student-name-input').value.trim() || '未填寫班別姓名';
+        const correctCount = state.examQuestions.filter((q) => q.status === 'correct').length;
+        const details = state.examQuestions.map((q, i) =>
+          `  ${i + 1}. ${q.el.cn}(${q.el.symbol}) [題型${q.qType}]：${q.status === 'correct' ? '✓正確' : q.status === 'wrong' ? '✕錯誤' : '未作答'}`
+        ).join('\n');
+
+        const text = [
+          '【中三化學｜首 20 號原子電子圖默書成績單】',
+          `學生資料：${studentName}`,
+          `默書總分：${state.examScore} / 100 分（答對 ${correctCount} / 5 題）`,
+          `最高連擊 (Streak)：${state.maxExamStreak}`,
+          '逐題紀錄：',
+          details || '（尚未開始測驗）'
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製文字成績單，可直接貼上至 Google Classroom！', '📋', 'dark');
+        } catch (err) {
+          showToast('請直接螢幕截圖此卡片上傳交功課。', '📸', 'warning');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ============================================================
+      // 10. 事件綁定與初始化入口
+      // ============================================================
+      function bindEvents() {
+        // 雙模式切換
+        document.getElementById('btn-mode-practice').addEventListener('click', () => {
+          if (state.mode === 'practice') return;
+          state.mode = 'practice';
+          setupPracticeQuestion(state.practiceElementZ);
+          showToast('已切換至練習模式（自由選題・不計分）。', '🔬', 'dark');
+        });
+
+        document.getElementById('btn-mode-exam').addEventListener('click', () => {
+          if (state.mode === 'exam') return;
+          state.mode = 'exam';
+          startNewFiveQuestionExam();
+          showToast('已開始「5 題隨機默書」！每題 20 分，提交後即時批改。', '📝', 'warning');
+        });
+
+        // 練習模式題型篩選
+        document.querySelectorAll('.qtype-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.practiceFilterType = btn.dataset.qtype;
+            setupPracticeQuestion(state.practiceElementZ);
+          });
+        });
+
+        // 練習模式隨機抽題
+        document.getElementById('btn-practice-random').addEventListener('click', () => {
+          const randEl = ELEMENTS_20[Math.floor(Math.random() * ELEMENTS_20.length)];
+          setupPracticeQuestion(randEl.z);
+        });
+
+        // 重新開始 5 題默書
+        document.getElementById('btn-restart-exam').addEventListener('click', () => {
+          startNewFiveQuestionExam();
+          showToast('已重新隨機抽取 5 題默書題目！', '🔄', 'warning');
+        });
+
+        // 點 / 叉符號切換
+        document.getElementById('btn-symbol-dot').addEventListener('click', () => {
+          state.symbolStyle = 'dot';
+          renderCanvasAndControls();
+        });
+        document.getElementById('btn-symbol-cross').addEventListener('click', () => {
+          state.symbolStyle = 'cross';
+          renderCanvasAndControls();
+        });
+
+        // 手動新增 / 移除電子層（做法 1）
+        document.getElementById('btn-add-shell').addEventListener('click', handleAddShell);
+        document.getElementById('btn-remove-shell').addEventListener('click', handleRemoveShell);
+
+        // 清空重置畫布
+        document.getElementById('btn-reset-canvas').addEventListener('click', () => {
+          if (state.isCurrentSubmitted && state.mode === 'exam') return;
+          state.userShells = [];
+          state.previewingSolution = false;
+          playSound('remove');
+          renderCanvasAndControls();
+        });
+
+        // 原子序 Z 加減按鈕
+        document.getElementById('btn-z-minus').addEventListener('click', () => {
+          const inp = document.getElementById('input-atomic-z');
+          if (inp.disabled) return;
+          const cur = Number(inp.value) || 2;
+          inp.value = Math.max(1, cur - 1);
+        });
+        document.getElementById('btn-z-plus').addEventListener('click', () => {
+          const inp = document.getElementById('input-atomic-z');
+          if (inp.disabled) return;
+          const cur = Number(inp.value) || 0;
+          inp.value = Math.min(20, cur + 1);
+        });
+
+        // 概念提示按鈕
+        document.getElementById('btn-hint').addEventListener('click', () => {
+          if (state.mode === 'exam') {
+            showToast('默書測驗進行中，概念提示已鎖定！', '🔒', 'warning');
+            return;
+          }
+          showToast('口訣：電子層數 ＝ 週期；最外層電子數 ＝ 族（注意：He 為第 0 族，H 不屬於任何一族）。', '🧭', 'dark');
+        });
+
+        // 提交答案
+        document.getElementById('btn-submit-answer').addEventListener('click', handleSubmitAnswer);
+
+        // 畫布預覽正確電子圖切換
+        document.getElementById('btn-toggle-solution-diagram').addEventListener('click', () => {
+          state.previewingSolution = !state.previewingSolution;
+          const btn = document.getElementById('btn-toggle-solution-diagram');
+          btn.textContent = state.previewingSolution ? '🔙 返回我的作答畫布' : '👁️ 在畫布預覽正確電子圖';
+          renderCanvasAndControls();
+        });
+
+        // 下一題 / 查看默書成績單
+        document.getElementById('btn-next-question').addEventListener('click', () => {
+          if (state.mode === 'exam') {
+            if (!state.isCurrentSubmitted) {
+              showToast('請先按「✓ 提交答案」批改本題，再進入下一題！', '⚠️', 'warning');
+              return;
+            }
+            if (state.examCurrentIndex < 4) {
+              state.examCurrentIndex += 1;
+              resetCurrentQuestionInputs();
+              renderApp();
+            } else {
+              openReportModal();
+            }
+          } else {
+            const nextZ = (state.practiceElementZ % 20) + 1;
+            setupPracticeQuestion(nextZ);
+          }
+        });
+
+        // 成績總結卡 Modal
+        document.getElementById('btn-open-report').addEventListener('click', openReportModal);
+        document.getElementById('btn-close-report').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
+        document.getElementById('btn-modal-done').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
+        document.getElementById('btn-copy-report').addEventListener('click', copyReportText);
+        document.getElementById('report-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'report-modal') document.getElementById('report-modal').classList.add('hidden');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          bindEvents();
+          setupPracticeQuestion(12); // 預設以鎂 (Mg) 啟動練習模式
+        } catch (err) {
+          console.error('初始化中三電子圖 App 發生錯誤：', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
